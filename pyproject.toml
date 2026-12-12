@@ -1,0 +1,3 @@
+[tool.poe.tasks]
+dev = "python main.py dev"
+start = "python main.py start"

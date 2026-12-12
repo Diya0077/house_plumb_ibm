@@ -1,0 +1,7 @@
+venv/
+.ipynb_checkpoints/
+datasets/
+.git/
+*.ipynb
+__pycache__/
+.pytest_cache/

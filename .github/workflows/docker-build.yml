@@ -1,0 +1,39 @@
+name: Build and verify backend container
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build --tag plumb-api:${{ github.sha }} .
+      - name: Verify container health and prediction endpoint
+        run: |
+          set -euo pipefail
+          docker run --detach --name plumb-api-test -p 8000:8000 plumb-api:${{ github.sha }}
+          trap 'docker rm --force plumb-api-test >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker logs plumb-api-test
+              exit 1
+            fi
+            sleep 2
+          done
+          response=$(curl --fail --silent --show-error \
+            --request POST http://127.0.0.1:8000/api/predict \
+            --header 'Content-Type: application/json' \
+            --data '{"Square_Feet":2000,"Bedrooms":3,"Bathrooms":2,"Age_Years":15}')
+          printf '%s' "$response" | python -c \
+            'import json,sys; data=json.load(sys.stdin); assert set(data)=={"estimate","low","high"}; assert data["low"] <= data["estimate"] <= data["high"]'

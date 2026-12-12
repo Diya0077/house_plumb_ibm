@@ -1,0 +1,878 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Plumb Home Valuations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Layout: blueprint-grid hero (copy left, live estimator right), then report, planner, market charts, trust, roadmap. */
+:root{
+  --bg:#F0F3F1; --surface:#FFFFFF; --surface-2:#E8EDEA; --ink:#0C1D19; --muted:#55665F; --line:#D5DDD9;
+  --accent:#0B6B57; --accent-ink:#FFFFFF; --accent-soft:#DAEFE8;
+  --hot:#E0651A; --warn:#8A5206; --warn-soft:#FCEFD6; --bad:#B42318; --bad-soft:#FBE4E1; --good:#13734A;
+  --grid:rgba(12,29,25,.06); --shadow:0 1px 2px rgba(12,29,25,.06),0 8px 24px rgba(12,29,25,.06);
+  --font-display:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;
+  --font-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1311; --surface:#111D1A; --surface-2:#182723; --ink:#E6F0EC; --muted:#92A59E; --line:#233630;
+  --accent:#4FD1AE; --accent-ink:#04201A; --accent-soft:#123229;
+  --hot:#FF8A45; --warn:#F2B35C; --warn-soft:#33260F; --bad:#FF8478; --bad-soft:#3A1713; --good:#5BD49A;
+  --grid:rgba(230,240,236,.05); --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1311; --surface:#111D1A; --surface-2:#182723; --ink:#E6F0EC; --muted:#92A59E; --line:#233630;
+  --accent:#4FD1AE; --accent-ink:#04201A; --accent-soft:#123229;
+  --hot:#FF8A45; --warn:#F2B35C; --warn-soft:#33260F; --bad:#FF8478; --bad-soft:#3A1713; --good:#5BD49A;
+  --grid:rgba(230,240,236,.05); --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font-body);font-variant-numeric:tabular-nums;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+h1,h2,h3{font-family:var(--font-display);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5.2vw,3.9rem);font-weight:800}
+h2{font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1180px;margin-inline:auto}
+.mono{font-family:var(--font-mono)}
+.eyebrow{font:500 .72rem/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+section{padding-block:72px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.25rem var(--font-display);letter-spacing:-.03em;text-decoration:none}
+.brand svg{width:24px;height:24px;flex:none}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 12px;border-radius:6px;text-decoration:none;font-weight:500;font-size:.9rem;color:var(--muted)}
+.nav a:hover{color:var(--ink);background:var(--surface-2)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:var(--surface);border-radius:6px;display:grid;place-items:center}
+.icon-btn:hover{background:var(--surface-2)}
+@media (max-width:860px){.nav{display:none}.top-actions{margin-left:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:6px;font-weight:600;font-size:.92rem;text-decoration:none;line-height:1.2}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem}
+.btn.ghost{background:transparent}
+
+/* hero */
+.hero{padding-top:56px;padding-bottom:56px;position:relative}
+.hero::before{content:"";position:absolute;inset:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));z-index:-1;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px;
+  mask-image:linear-gradient(to bottom,#000 40%,transparent)}
+.hero-grid{display:grid;grid-template-columns:1fr minmax(0,500px);gap:48px;align-items:start}
+@media (max-width:980px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.hero-copy{display:flex;flex-direction:column;gap:22px;padding-top:12px;min-width:0}
+.hero-copy .lede{font-size:1.12rem;max-width:54ch;color:var(--muted)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;padding-top:8px}
+.stat b{display:block;font:700 2rem/1 var(--font-display);letter-spacing:-.03em}
+.stat span{font-size:.82rem;color:var(--muted)}
+.trust-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 .74rem/1 var(--font-mono);padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted)}
+.chip.live{color:var(--good)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0;border-top:1px solid var(--line);counter-reset:s;max-width:54ch}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;column-gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);grid-row:span 2;font:500 .8rem var(--font-mono);color:var(--accent);padding-top:2px}
+.steps b{font-weight:700}
+.steps span{color:var(--muted);font-size:.9rem}
+/* panel */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);position:relative}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.panel-b{padding:20px}
+.est-card .panel-b{display:flex;flex-direction:column;gap:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);padding:7px 11px;border-radius:6px;font-size:.84rem;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button .soon{font:500 .62rem var(--font-mono);color:var(--warn);margin-left:6px;text-transform:uppercase;letter-spacing:.06em}
+.seg button[aria-pressed="true"] .soon{color:inherit}
+
+.field{display:grid;gap:8px}
+.field-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+label,.lbl{font-weight:600;font-size:.88rem}
+.unk{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);font-weight:500;cursor:pointer}
+.unk input{accent-color:var(--accent)}
+.inline{display:flex;gap:12px;align-items:center}
+input[type=number]{width:120px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 1rem var(--font-mono)}
+input[type=number]:focus-visible{outline:2px solid var(--accent)}
+input[type=number]:disabled,input[type=range]:disabled{opacity:.4}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px}
+.unit{font:500 .78rem var(--font-mono);color:var(--muted)}
+.stepper{display:inline-flex;justify-self:start;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.stepper button{width:40px;border:0;background:var(--surface);font-size:1.2rem;font-weight:600}
+.stepper button:hover:not(:disabled){background:var(--surface-2)}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper output{min-width:64px;display:grid;place-items:center;font:500 1rem var(--font-mono);padding:8px 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+.hint{font-size:.78rem;color:var(--muted)}
+.hint.err{color:var(--bad)}
+
+/* result */
+.result{border-top:1px dashed var(--line);padding-top:18px;display:grid;gap:14px}
+.est-big{font:800 clamp(2.5rem,7vw,3.4rem)/1 var(--font-display);letter-spacing:-.04em}
+.est-sub{font-size:.88rem;color:var(--muted)}
+.est-sub b{color:var(--ink)}
+.rng{position:relative;height:62px;margin-top:4px}
+.rng .track{position:absolute;left:0;right:0;top:26px;height:2px;background:var(--line)}
+.rng .band{position:absolute;top:19px;height:16px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:2px}
+.rng .rcap{position:absolute;top:14px;width:1px;height:26px;background:var(--accent)}
+.rng .pin{position:absolute;top:10px;width:3px;height:34px;background:var(--hot);border-radius:2px;transform:translateX(-1px)}
+.rng .med{position:absolute;top:22px;width:0;height:10px;border-left:1px dashed var(--muted)}
+.rng .tick{position:absolute;font:500 .68rem var(--font-mono);color:var(--muted);white-space:nowrap}
+.rng .t-lo{top:44px;transform:translateX(-50%)}
+.rng .t-hi{top:44px;transform:translateX(-50%)}
+.rng .t-med{top:0;transform:translateX(-50%)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 .72rem/1 var(--font-mono);padding:5px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.blocked{border:1px solid var(--warn);background:var(--warn-soft);border-radius:6px;padding:16px;display:grid;gap:10px}
+.blocked h3{color:var(--warn);font-size:1.05rem}
+.blocked p{font-size:.9rem}
+.blocked .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* section heads */
+.sec-h{display:grid;gap:12px;margin-bottom:36px;max-width:68ch}
+.sec-h p{color:var(--muted);font-size:1.02rem}
+
+/* problem */
+.prob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
+.prob>div{padding:26px;display:grid;gap:10px;align-content:start;border-right:1px solid var(--line)}
+.prob>div:last-child{border-right:0;background:var(--accent-soft)}
+.prob h3{font-size:1.05rem}
+.prob .tag{color:var(--muted)}
+.prob>div:last-child .tag{color:var(--accent)}
+@media (max-width:860px){.prob{grid-template-columns:1fr}.prob>div{border-right:0;border-bottom:1px solid var(--line)}.prob>div:last-child{border-bottom:0}}
+
+/* report */
+.report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:1060px){.report{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;gap:0}
+.kv>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.kv>div:last-child{border-bottom:0}
+.kv b{font-family:var(--font-mono);font-weight:500;text-align:right}
+.drv{display:grid;gap:14px}
+.drv-row{display:grid;gap:6px}
+.drv-row .l{display:flex;justify-content:space-between;font-size:.88rem;gap:10px}
+.drv-row .l b{font-family:var(--font-mono);font-weight:500}
+.dbar{position:relative;height:12px;background:var(--surface-2);border-radius:2px}
+.dbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.dbar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th{font:500 .7rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--font-mono);font-size:.84rem;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.diff.up{color:var(--good)}.diff.dn{color:var(--bad)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+
+/* saved */
+.saved{margin-top:20px}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:.92rem}
+.mini{display:inline-block;height:8px;background:var(--accent);border-radius:2px;vertical-align:middle}
+
+/* planner */
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px}
+@media (max-width:980px){.plan{grid-template-columns:minmax(0,1fr)}}
+.lever{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lever:first-child{padding-top:0}
+.lever .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lever output{font:500 .9rem var(--font-mono)}
+.cmp{display:grid;gap:14px}
+.cmp .bar{height:34px;background:var(--surface-2);border-radius:3px;position:relative;overflow:hidden}
+.cmp .bar i{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;padding-left:12px;font:500 .9rem var(--font-mono);border-radius:3px;white-space:nowrap}
+.verdict{padding:14px 16px;border-radius:6px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.verdict.neg{background:var(--warn-soft);color:var(--warn)}
+.cost{width:150px}
+
+/* market */
+.charts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.charts .panel{grid-column:span 6}
+.charts .wide{grid-column:span 12}
+@media (max-width:900px){.charts .panel{grid-column:span 12}}
+.cv{position:relative;height:340px}
+.cv.tall{height:420px}
+.cap{font-size:.84rem;color:var(--muted);margin-top:10px;max-width:70ch}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--surface);padding:6px 10px;border-radius:6px;font:500 .76rem var(--font-mono)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* trust */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:20px;display:grid;gap:6px}
+.kpi b{font:700 2.1rem/1 var(--font-display);letter-spacing:-.03em}
+.kpi span{font-size:.84rem;color:var(--muted)}
+.trust-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media (max-width:980px){.trust-grid{grid-template-columns:minmax(0,1fr)}}
+.list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:.92rem}
+.list svg{width:18px;height:18px;margin-top:2px}
+
+/* who */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:6px;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+@media (max-width:860px){.who{grid-template-columns:minmax(0,1fr)}}
+.feat{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 0;border-radius:0}
+.feat:last-child{border-bottom:0}
+.feat span.n{font-weight:600}
+.feat small{display:block;font-weight:400;color:var(--muted);font-size:.84rem}
+button.feat:hover .n{text-decoration:underline}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px}
+.road .panel{padding:20px;display:grid;gap:12px;align-content:start}
+.road .panel p{font-size:.9rem;color:var(--muted)}
+.road .panel .btn{justify-self:start}
+
+/* faq */
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:18px 0;font:700 1.05rem var(--font-display);display:flex;justify-content:space-between;gap:12px;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 1.3rem var(--font-mono);color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+details p{padding:0 0 18px;color:var(--muted);max-width:70ch}
+
+footer{border-top:1px solid var(--line);padding-block:36px 48px;color:var(--muted);font-size:.86rem}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer p{max-width:70ch}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(5,12,10,.55);display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:8px;max-width:480px;width:100%;box-shadow:var(--shadow);padding:26px;display:grid;gap:14px}
+.modal .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:6px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow)}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Plumb home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z"/><path d="M12 11v7" stroke="var(--hot)" stroke-linecap="round"/><circle cx="12" cy="20" r="1.3" fill="var(--hot)" stroke="none"/></svg>
+      Plumb
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#report">Report</a><a href="#planner">Renovation planner</a><a href="#market">Market</a><a href="#trust">Accuracy</a><a href="#roadmap">Roadmap</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch colour theme" title="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <a class="btn primary sm" href="#top">Get an estimate</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO + ESTIMATOR -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      
+      <h1>Price any house in seconds, and see why.</h1>
+      <p class="lede">Enter size, bedrooms, bathrooms and age. Plumb returns an estimate, a 95% price range, the sample homes it resembles, and which features push the number up or down.</p>
+      <div class="hero-stats">
+        <div class="stat"><b id="hsR2">97.5%</b><span>R&sup2;, cross-validated</span></div>
+        <div class="stat"><b id="hsMape">3.8%</b><span>average error</span></div>
+        <div class="stat"><b id="hsMae">$18.0k</b><span>typical miss in dollars</span></div>
+      </div>
+      <div class="actions" style="margin-top:4px">
+        <a class="btn primary" href="#report">See the full report</a>
+        <a class="btn" href="#planner">Try the renovation planner</a>
+      </div>
+      <ol class="steps">
+        <li><b>Enter four facts</b><span>Size, bedrooms, bathrooms and age. Unsure of one? Tick "Not sure".</span></li>
+        <li><b>The model prices it</b><span>A linear regression trained on the sample listings, scored on homes it had not seen.</span></li>
+        <li><b>Read the evidence</b><span>Price range, what drives the number, similar homes and a renovation what-if.</span></li>
+      </ol>
+    </div>
+
+    <div class="panel est-card" id="estimator">
+      <div class="panel-h"><h3>Estimate a home</h3><span class="pill" id="exampleTag">Example values, edit them</span></div>
+      <div class="panel-b">
+        <div class="field">
+          <span class="lbl">Property type</span>
+          <div class="seg" role="group" aria-label="Property type">
+            <button aria-pressed="true">Single-family house</button>
+            <button data-soon="types" aria-pressed="false">Condo<span class="soon">Soon</span></button>
+            <button data-soon="types" aria-pressed="false">Townhouse<span class="soon">Soon</span></button>
+            <button data-soon="types" aria-pressed="false">Land<span class="soon">Soon</span></button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Market</span>
+          <div class="seg" role="group" aria-label="Market">
+            <button aria-pressed="true">Demo market</button>
+            <button data-soon="cities" aria-pressed="false">Your city<span class="soon">Soon</span></button>
+            <button data-soon="address" aria-pressed="false">Search by address<span class="soon">Soon</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="sqftNum">Living area</label><label class="unk"><input type="checkbox" id="sqftUnk">Not sure</label></div>
+          <div class="inline"><input type="number" id="sqftNum" inputmode="numeric" step="10"><input type="range" id="sqftRange" min="800" max="3800" step="10" aria-label="Living area slider"><span class="unit">sq ft</span></div>
+          <p class="hint" id="sqftHint"></p>
+        </div>
+        <div class="two">
+          <div class="field">
+            <div class="field-top"><label id="bedLbl">Bedrooms</label><label class="unk"><input type="checkbox" id="bedUnk">Not sure</label></div>
+            <div class="stepper" role="group" aria-labelledby="bedLbl"><button id="bedMinus" aria-label="Fewer bedrooms">&minus;</button><output id="bedVal"></output><button id="bedPlus" aria-label="More bedrooms">+</button></div>
+            <p class="hint" id="bedHint"></p>
+          </div>
+          <div class="field">
+            <div class="field-top"><label id="bathLbl">Bathrooms</label><label class="unk"><input type="checkbox" id="bathUnk">Not sure</label></div>
+            <div class="stepper" role="group" aria-labelledby="bathLbl"><button id="bathMinus" aria-label="Fewer bathrooms">&minus;</button><output id="bathVal"></output><button id="bathPlus" aria-label="More bathrooms">+</button></div>
+            <p class="hint" id="bathHint"></p>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="ageNum">Age of home</label><label class="unk"><input type="checkbox" id="ageUnk">Not sure</label></div>
+          <div class="inline"><input type="number" id="ageNum" inputmode="numeric" step="1"><input type="range" id="ageRange" min="0" max="35" step="1" aria-label="Age slider"><span class="unit">years</span></div>
+          <p class="hint" id="ageHint"></p>
+        </div>
+
+        <div class="result" id="resultOk" aria-live="polite">
+          <div class="eyebrow">Estimated price</div>
+          <div class="est-big" id="estVal">$0</div>
+          <div class="est-sub">95% range <b id="estRange"></b></div>
+          <p class="hint" id="apiStatus" role="status" aria-live="polite"></p>
+          <div class="rng" id="rng" aria-hidden="true">
+            <div class="track"></div><div class="band" id="rBand"></div><div class="rcap" id="rCapL"></div><div class="rcap" id="rCapR"></div>
+            <div class="med" id="rMed"></div><div class="pin" id="rPin"></div>
+            <span class="tick t-med" id="tMed"></span><span class="tick t-lo" id="tLo"></span><span class="tick t-hi" id="tHi"></span>
+          </div>
+          <div class="trust-row" id="estChips"></div>
+        </div>
+        <div class="blocked" id="resultBlocked" hidden role="alert">
+          <h3>Not available in this prototype yet</h3>
+          <p id="blockedMsg"></p>
+          <div class="acts"><button class="btn sm" id="clampBtn">Use the closest supported values</button><a class="btn sm ghost" href="#roadmap">See what is coming</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">The problem</span><h2>Pricing a home still starts with a guess.</h2></div>
+    <div class="prob">
+      <div><span class="eyebrow tag">Sellers</span><h3>Overprice and the listing goes stale. Underprice and you leave money behind.</h3><p class="muted">A first number that is wrong costs weeks or thousands, and most sellers only learn that after the fact.</p></div>
+      <div><span class="eyebrow tag">Buyers and agents</span><h3>Comparable-sales research is slow and depends on who does it.</h3><p class="muted">Two people looking at the same house can land on prices tens of thousands apart, with no way to check either.</p></div>
+      <div><span class="eyebrow tag">What Plumb does</span><h3>One consistent number, with its range and its reasons.</h3><p>A transparent linear model turns four facts into an estimate. Every dollar is traced back to a feature, so the number can be questioned and defended.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="report">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Your valuation report</span><h2>The number, the evidence behind it, and homes to compare against.</h2><p>This report updates as you change the home above.</p></div>
+    <div id="reportBody">
+      <div class="report">
+        <div class="panel"><div class="panel-h"><h3>Key figures</h3></div><div class="panel-b"><div class="kv" id="kv"></div></div></div>
+        <div class="panel"><div class="panel-h"><h3>What drives the price</h3><span class="hint">vs a typical home</span></div><div class="panel-b"><div class="drv" id="drivers"></div><p class="cap" id="driverNote"></p></div></div>
+        <div class="panel"><div class="panel-h"><h3>Most similar sample homes</h3></div><div class="panel-b tbl-wrap"><table id="comps"></table></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="saveBtn">Save this estimate</button>
+        <button class="btn" id="copyBtn">Copy summary</button>
+        <button class="btn" data-soon="report">Download PDF report<span class="pill warn" style="margin-left:4px">Soon</span></button>
+      </div>
+    </div>
+    <div class="panel saved" id="savedPanel">
+      <div class="panel-h"><h3>Saved estimates</h3><button class="btn sm ghost" id="clearBtn" hidden>Clear all</button></div>
+      <div id="savedBody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANNER -->
+<section id="planner" style="background:linear-gradient(var(--surface-2),var(--surface-2));margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Renovation planner</span><h2>Does the upgrade add more value than it costs?</h2><p>Start from the home above, add space or rooms, and see what the model says the house would be worth afterwards.</p></div>
+    <div class="plan">
+      <div class="panel"><div class="panel-b">
+        <div class="lever"><div class="row"><label for="pSqft">Add living area</label><output id="pSqftO"></output></div><input type="range" id="pSqft" min="0" max="1000" step="50" value="300"></div>
+        <div class="lever"><div class="row"><label for="pBed">Add bedrooms</label><output id="pBedO"></output></div><input type="range" id="pBed" min="0" max="3" step="1" value="1"></div>
+        <div class="lever"><div class="row"><label for="pBath">Add bathrooms</label><output id="pBathO"></output></div><input type="range" id="pBath" min="0" max="3" step="0.5" value="1"></div>
+        <div class="lever"><div class="row"><label for="pAge">Modernise (treat home as newer by)</label><output id="pAgeO"></output></div><input type="range" id="pAge" min="0" max="20" step="1" value="0"></div>
+        <div class="lever" style="border-bottom:0;padding-bottom:0"><div class="row"><label for="pCost">Your renovation budget</label><span class="inline"><span class="unit">$</span><input class="cost" type="number" id="pCost" step="1000" min="0" value="60000"></span></div></div>
+      </div></div>
+      <div class="panel"><div class="panel-b cmp" id="planOut" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Market explorer</span><h2>See where your home sits among the sample listings.</h2><p>Every dot is a real record from the demo market. Your home is the orange marker.</p></div>
+    <div class="charts">
+      <div class="panel wide"><div class="panel-h"><h3>Price against living area</h3><div class="filters" id="bedFilters" role="group" aria-label="Filter by bedrooms"></div></div>
+        <div class="panel-b"><div class="cv tall"><canvas id="cScatter" role="img" aria-label="Scatter chart of sale price against living area with the model line and your home highlighted"></canvas></div>
+        <p class="cap">The solid line is the model for a home with your bedrooms, bathrooms and age. Dashed lines mark the 95% range.</p></div></div>
+      <div class="panel"><div class="panel-h"><h3>Average price by bedrooms</h3></div><div class="panel-b"><div class="cv"><canvas id="cBeds" role="img" aria-label="Bar chart of average price by number of bedrooms"></canvas></div><p class="cap" id="bedsCap"></p></div></div>
+      <div class="panel"><div class="panel-h"><h3>Estimate against actual price</h3></div><div class="panel-b"><div class="cv"><canvas id="cFit" role="img" aria-label="Scatter of model estimate against actual price"></canvas></div><p class="cap">Dots near the diagonal are homes the model priced correctly.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Built for</span><h2>One model, four ways to use it.</h2></div>
+    <div class="tabs" role="tablist" id="whoTabs"></div>
+    <div class="who" id="whoBody"></div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="trust" style="background:var(--surface-2);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Accuracy and trust</span><h2>Tested on homes it had not seen.</h2><p>Twelve approaches were scored with repeated cross-validation. The simple model Plumb uses matched or beat the complex ones, and it can explain itself.</p></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="trust-grid">
+      <div class="panel"><div class="panel-h"><h3>Typical error by model</h3><span class="hint">RMSE in dollars, lower is better</span></div><div class="panel-b"><div class="cv tall"><canvas id="cModels" role="img" aria-label="Bar chart comparing typical error across eleven models"></canvas></div><p class="cap">Guessing the average price every time misses by about $151k, so every bar here is a large improvement.</p></div></div>
+      <div class="panel"><div class="panel-h"><h3>What the numbers mean</h3></div><div class="panel-b"><ul class="list" id="meaning"></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Roadmap</span><h2>Not in this prototype yet.</h2><p>These features are planned for later releases. Open any of them to see what it needs and what to use today.</p></div>
+    <div class="road" id="roadGrid"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="padding-top:24px">
+  <div class="wrap" style="max-width:820px">
+    <div class="sec-h"><span class="eyebrow">Questions</span><h2>Before you rely on a number.</h2></div>
+    <details><summary>Is this an appraisal?</summary><p>No. It is a statistical estimate from four facts about a house. An appraisal involves an inspection and local expertise. Use Plumb to set expectations and to check other numbers against.</p></details>
+    <details><summary>What happens if I do not know a detail?</summary><p>Tick "Not sure" and the model fills the gap using the relationships it learned between size, rooms and age in the sample homes. The estimate is shown with the fields it had to infer.</p></details>
+    <details><summary>Why can I not value a mansion or a studio?</summary><p>The model has only seen homes between 800 and 3,800 sq ft, 1 to 5 bedrooms, 1 to 4.5 bathrooms and up to 35 years old. Outside that range it would be guessing, so the prototype says so rather than returning a number.</p></details>
+    <details><summary>Why does adding a bedroom change the price by so little?</summary><p>Bedrooms and bathrooms grow together with floor area, so most of their effect is already counted in square footage. Treat their individual dollar amounts as approximate.</p></details>
+    <details><summary>Where does the data come from?</summary><p>The demo market is a cleaned set of sample listings used to build this prototype. A live version would train on your own local sales data.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">Plumb</b> is a prototype. Estimates come from a linear regression trained on sample listings and are not an appraisal, a loan offer or financial advice.</p>
+    <p class="mono" id="footMeta"></p>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <span class="pill warn" style="justify-self:start">Not available in this prototype</span>
+    <h3 id="mTitle"></h3>
+    <p id="mDesc"></p>
+    <p class="muted" id="mNeed" style="font-size:.9rem"></p>
+    <p style="font-size:.92rem"><b>Use today:</b> <span id="mNow"></span></p>
+    <div class="acts"><button class="btn primary" id="mClose">Got it</button><button class="btn" id="mNotify">Tell me when it is ready</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const DEFAULT_API_BASE_URL = location.hostname.endsWith(".github.io")
+  ? "https://YOUR-BACKEND-URL"
+  : (isLocalHost || location.origin === "null" ? "http://localhost:8000" : location.origin);
+window.API_BASE_URL = window.API_BASE_URL || DEFAULT_API_BASE_URL;
+const API_BASE_URL = window.API_BASE_URL.replace(/\/+$/, "");
+const DATA={"model":{"coef":[164.6880160153623,13005.67376592629,9794.13966605683,-742.2661394756566],"intercept":69494.77156387654,"lo":-35547.050314259344,"hi":39218.57166578077,"init":[2355.9468599033817,3.359447004608295,2.5610328638497655,17.49537037037037],"seq":[{"f":1,"n":[0,2,3],"c":[0.00037488828440232594,0.8551792580506642,0.0007157318244570904],"b":0.27356595045092114},{"f":3,"n":[0,1,2],"c":[0.0009655968307898599,7.652343612707751e-06,7.881549633958968e-06],"b":15.215673348602744},{"f":2,"n":[0,1,3],"c":[8.639540256918402e-05,0.6508921657205079,0.0034099138855982645],"b":0.10277785184867438},{"f":0,"n":[1,2,3],"c":[555.2104982508127,176.77471879427037,-3.281998341643888],"b":96.21595773280796},{"f":1,"n":[0,2,3],"c":[0.0004312206662614794,0.7829927242595967,0.0011444601127606703],"b":0.32513116075958726},{"f":3,"n":[0,1,2],"c":[0.0010129829281132635,7.001749114086876e-06,7.246358636093526e-06],"b":15.104516725222421},{"f":2,"n":[0,1,3],"c":[0.0001061199122032205,0.631169151301128,0.003486319287105951],"b":0.12135700802970684},{"f":0,"n":[1,2,3],"c":[555.0916903050455,176.9764135675909,-3.281211338141899],"b":96.07672998312728}],"features":["Square_Feet","Bedrooms","Bathrooms","Age_Years"]},"rows":[[1660.0,3.0,2.5,9.0,409200.0],[2094.0,3.0,2.0,22.0,484100.0],[1930.0,2.0,1.5,2.0,432500.0],[1895.0,3.0,2.0,24.0,429100.0],[2438.0,3.0,2.0,8.0,488000.0],[2969.0,3.0,2.5,11.0,591600.0],[1266.0,3.0,2.5,13.0,357100.0],[2038.0,3.0,2.0,17.0,461900.0],[1130.0,2.0,1.5,8.0,302800.0],[2282.0,3.0,2.5,21.0,505000.0],[2935.0,4.0,3.0,18.0,649000.0],[3719.0,4.0,2.5,30.0,727800.0],[null,1.0,1.0,18.0,226800.0],[2485.0,4.0,3.5,31.0,526200.0],[1569.0,3.0,2.0,32.0,337900.0],[3191.0,4.0,3.5,11.0,642900.0],[2315.0,4.0,3.0,25.0,500700.0],[3653.0,4.0,3.5,33.0,763100.0],[2015.0,3.0,2.5,11.0,451500.0],[1755.0,3.0,2.0,22.0,375300.0],[3124.0,5.0,4.0,24.0,666600.0],[1984.0,3.0,null,17.0,445200.0],[1259.0,3.0,2.0,12.0,315800.0],[821.0,1.0,1.0,32.0,217600.0],[3100.0,4.0,3.5,15.0,688700.0],[1547.0,3.0,2.5,16.0,333700.0],[3704.0,4.0,3.5,22.0,735400.0],[1274.0,3.0,2.0,28.0,320600.0],[1882.0,3.0,2.0,20.0,445600.0],[3358.0,4.0,3.5,33.0,675800.0],[2847.0,4.0,2.5,10.0,609100.0],[3547.0,5.0,3.0,32.0,704800.0],[2606.0,3.0,2.0,2.0,582300.0],[989.0,1.0,1.0,33.0,185400.0],[3534.0,5.0,3.5,33.0,777600.0],[1362.0,3.0,2.0,13.0,360000.0],[2699.0,4.0,2.5,30.0,583400.0],[2067.0,3.0,2.5,33.0,459800.0],[3679.0,4.0,3.0,13.0,741200.0],[2328.0,4.0,3.0,26.0,527500.0],[1446.0,3.0,2.5,22.0,354000.0],[2868.0,3.0,2.0,2.0,606300.0],[3688.0,4.0,3.5,26.0,742600.0],[null,5.0,4.0,15.0,649200.0],[2097.0,3.0,2.0,34.0,428900.0],[3235.0,5.0,3.5,11.0,681100.0],[1400.0,3.0,2.5,3.0,385000.0],[3163.0,4.0,3.5,6.0,662900.0],[2861.0,4.0,3.0,9.0,580300.0],[1041.0,1.0,1.0,6.0,259700.0],[2841.0,4.0,2.5,9.0,639700.0],[3624.0,5.0,4.5,31.0,774500.0],[3412.0,5.0,3.5,32.0,700300.0],[3745.0,4.0,3.5,12.0,731900.0],[2163.0,3.0,2.5,8.0,481000.0],[2939.0,4.0,3.0,8.0,628700.0],[2190.0,2.0,1.5,28.0,422600.0],[2278.0,4.0,2.5,20.0,521500.0],[3356.0,4.0,2.5,7.0,730300.0],[1575.0,2.0,1.5,11.0,361600.0],[834.0,2.0,1.5,20.0,234600.0],[3053.0,4.0,3.5,16.0,630900.0],[2755.0,4.0,null,4.0,633500.0],[2385.0,3.0,2.0,6.0,513300.0],[1821.0,3.0,2.5,22.0,406200.0],[3413.0,4.0,3.5,26.0,700600.0],[1929.0,3.0,2.5,3.0,459700.0],[2300.0,3.0,2.5,14.0,503600.0],[1502.0,3.0,2.0,11.0,393600.0],[3249.0,5.0,3.5,18.0,705100.0],[3577.0,4.0,3.5,12.0,731000.0],[2379.0,3.0,2.5,23.0,514300.0],[961.0,2.0,1.5,12.0,268200.0],[1001.0,2.0,1.5,13.0,237800.0],[2781.0,4.0,2.5,25.0,609900.0],[1795.0,3.0,2.0,19.0,404000.0],[null,4.0,3.0,8.0,654800.0],[1615.0,2.0,1.5,29.0,364200.0],[1255.0,3.0,2.5,32.0,334100.0],[2075.0,2.0,1.5,18.0,417600.0],[1816.0,3.0,2.5,6.0,445800.0],[3143.0,4.0,2.5,18.0,639300.0],[1137.0,2.0,1.5,22.0,261800.0],[1678.0,3.0,2.5,32.0,391700.0],[1876.0,3.0,2.5,3.0,426100.0],[1591.0,3.0,2.5,28.0,420600.0],[3064.0,4.0,3.0,10.0,625500.0],[1563.0,3.0,2.5,29.0,381400.0],[3035.0,5.0,3.0,15.0,644900.0],[1179.0,2.0,1.5,33.0,269200.0],[1292.0,2.0,1.5,null,324200.0],[1980.0,3.0,2.0,12.0,469700.0],[2862.0,3.0,2.5,30.0,610400.0],[864.0,1.0,1.0,21.0,180700.0],[3368.0,5.0,3.0,31.0,705400.0],[2167.0,3.0,2.0,24.0,494700.0],[1952.0,3.0,2.5,20.0,406600.0],[2827.0,4.0,2.5,4.0,617400.0],[3495.0,4.0,3.5,28.0,710800.0],[null,4.0,3.0,20.0,527500.0],[1962.0,3.0,2.0,24.0,417300.0],[2322.0,4.0,3.0,32.0,485200.0],[3440.0,5.0,4.0,34.0,682900.0],[1191.0,2.0,1.5,2.0,322500.0],[2498.0,3.0,2.5,15.0,553800.0],[1218.0,3.0,2.5,34.0,317700.0],[3136.0,4.0,2.5,6.0,648300.0],[1178.0,2.0,1.5,12.0,260400.0],[2596.0,3.0,2.5,3.0,568200.0],[3078.0,5.0,4.0,18.0,654100.0],[2888.0,3.0,2.5,21.0,575100.0],[2982.0,4.0,3.5,15.0,627400.0],[1000.0,2.0,null,33.0,243600.0],[2663.0,4.0,3.5,26.0,564100.0],[1579.0,2.0,1.5,8.0,360900.0],[null,5.0,4.0,30.0,765900.0],[1302.0,3.0,2.5,23.0,347900.0],[3254.0,4.0,3.5,14.0,704100.0],[2551.0,4.0,2.5,14.0,561100.0],[1604.0,2.0,1.5,2.0,378300.0],[2946.0,3.0,2.5,5.0,653700.0],[3531.0,5.0,3.0,14.0,716300.0],[2695.0,4.0,3.5,25.0,560500.0],[3573.0,5.0,3.0,20.0,755600.0],[2370.0,3.0,2.0,2.0,554500.0],[1760.0,3.0,2.5,6.0,415600.0],[3460.0,4.0,2.5,17.0,736500.0],[2285.0,4.0,3.5,25.0,521500.0],[3490.0,4.0,3.5,28.0,696400.0],[1828.0,3.0,2.5,2.0,415100.0],[1302.0,3.0,2.0,5.0,354900.0],[null,5.0,3.5,1.0,751100.0],[1197.0,1.0,1.0,12.0,273500.0],[1670.0,3.0,2.5,23.0,424500.0],[3642.0,4.0,3.0,31.0,719800.0],[1192.0,1.0,1.0,11.0,298200.0],[1006.0,1.0,1.0,10.0,218700.0],[1838.0,2.0,1.5,3.0,395000.0],[2681.0,3.0,2.5,14.0,533600.0],[3739.0,4.0,2.5,16.0,748900.0],[2284.0,4.0,3.5,10.0,547000.0],[1663.0,2.0,1.5,29.0,358400.0],[3590.0,4.0,3.5,10.0,764900.0],[1363.0,3.0,2.0,12.0,331500.0],[1820.0,3.0,2.5,30.0,415700.0],[895.0,2.0,2.0,1.0,251900.0],[2723.0,3.0,2.0,5.0,576900.0],[2557.0,4.0,3.5,20.0,577200.0],[3332.0,5.0,4.0,8.0,736400.0],[3078.0,4.0,2.5,12.0,623500.0],[3596.0,5.0,3.5,1.0,748800.0],[2478.0,4.0,3.0,20.0,534400.0],[1340.0,3.0,2.0,28.0,325200.0],[null,3.0,2.5,12.0,433600.0],[3372.0,5.0,3.5,28.0,723300.0],[1983.0,3.0,2.5,15.0,432300.0],[2522.0,3.0,2.0,6.0,504700.0],[2619.0,4.0,3.5,20.0,620200.0],[3425.0,5.0,4.5,14.0,718200.0],[3529.0,4.0,3.5,2.0,753800.0],[3404.0,4.0,3.5,9.0,712100.0],[2397.0,4.0,2.5,20.0,534500.0],[3493.0,4.0,3.5,26.0,712000.0],[1595.0,3.0,2.0,29.0,362300.0],[1851.0,2.0,null,1.0,412600.0],[2443.0,4.0,3.0,6.0,545300.0],[2163.0,3.0,2.0,5.0,503400.0],[2781.0,4.0,3.5,33.0,603900.0],[2154.0,2.0,1.5,14.0,459400.0],[2463.0,4.0,3.0,12.0,542300.0],[2329.0,3.0,2.0,20.0,489900.0],[2838.0,4.0,3.5,24.0,585100.0],[2296.0,3.0,2.0,34.0,471100.0],[3037.0,5.0,3.5,25.0,637200.0],[2208.0,3.0,2.0,29.0,494300.0],[null,3.0,2.5,31.0,472200.0],[2106.0,3.0,2.5,23.0,466000.0],[3480.0,4.0,2.5,20.0,698300.0],[3475.0,5.0,3.0,23.0,727600.0],[1772.0,2.0,1.5,16.0,434000.0],[2568.0,4.0,3.0,8.0,566500.0],[2082.0,3.0,2.0,21.0,441300.0],[1509.0,3.0,2.5,1.0,395200.0],[2279.0,4.0,2.5,8.0,469700.0],[2234.0,3.0,2.0,29.0,473500.0],[1448.0,2.0,2.0,32.0,318600.0],[null,1.0,1.0,5.0,244900.0],[2057.0,3.0,2.5,22.0,465700.0],[1483.0,3.0,2.0,34.0,349200.0],[1463.0,3.0,2.0,1.0,335200.0],[2798.0,4.0,3.5,26.0,587900.0],[2431.0,4.0,3.0,10.0,491200.0],[2295.0,3.0,2.5,30.0,493100.0],[1936.0,3.0,2.0,18.0,439000.0],[2653.0,4.0,2.5,17.0,557000.0],[2320.0,4.0,2.5,26.0,523200.0],[3289.0,5.0,4.0,8.0,692200.0],[1363.0,3.0,2.0,12.0,327100.0],[2091.0,2.0,1.5,27.0,435300.0],[2436.0,4.0,3.0,8.0,537600.0],[3799.0,5.0,4.5,25.0,790600.0],[null,2.0,1.5,4.0,339200.0],[2960.0,4.0,3.5,33.0,613000.0],[801.0,2.0,1.5,1.0,234000.0],[1441.0,3.0,2.5,19.0,345200.0],[3067.0,5.0,4.5,31.0,676000.0],[2389.0,4.0,3.5,16.0,530900.0],[1654.0,2.0,1.5,14.0,367800.0],[2559.0,4.0,2.5,5.0,552900.0],[3232.0,5.0,3.0,26.0,651600.0],[2461.0,4.0,3.5,28.0,563600.0],[1953.0,2.0,1.5,2.0,434900.0],[1876.0,2.0,1.5,6.0,455100.0],[2507.0,4.0,3.0,9.0,541000.0],[3577.0,4.0,2.5,33.0,703700.0],[2495.0,4.0,2.5,25.0,538600.0],[2533.0,4.0,3.0,13.0,582700.0]],"cmp":[{"m":"Ridge (CV \u03b1)","r2":0.9751,"rmse":22923.5684,"mae":17966.751,"mape":3.8123},{"m":"OLS + iterative impute","r2":0.9751,"rmse":22926.0245,"mae":17979.4133,"mape":3.8142},{"m":"ElasticNet (CV \u03b1, l1)","r2":0.9751,"rmse":22928.1182,"mae":17957.3066,"mape":3.8114},{"m":"Lasso (CV \u03b1)","r2":0.9751,"rmse":22940.3597,"mae":17955.9005,"mape":3.8117},{"m":"Huber (robust)","r2":0.9746,"rmse":23163.604,"mae":18147.4567,"mape":3.8525},{"m":"Engineered features + Ridge","r2":0.9741,"rmse":23414.3514,"mae":18443.3104,"mape":3.9653},{"m":"Polynomial(2) + Ridge","r2":0.9735,"rmse":23669.9742,"mae":18687.3167,"mape":3.9751},{"m":"Random Forest (benchmark)","r2":0.9621,"rmse":28435.5956,"mae":22257.6516,"mape":4.781},{"m":"Gradient Boosting (benchmark)","r2":0.9602,"rmse":29047.4834,"mae":23061.1402,"mape":4.8745},{"m":"OLS on log(Price)","r2":0.9424,"rmse":34837.2991,"mae":27763.5785,"mape":5.8826},{"m":"OLS + median impute","r2":0.935,"rmse":37023.6524,"mae":25140.216,"mape":5.4231},{"m":"Baseline (mean)","r2":-0.0284,"rmse":150856.4469,"mae":129287.8412,"mape":30.0572}]};
+(()=>{
+"use strict";
+const M=DATA.model, ROWS=DATA.rows, CMP=DATA.cmp;
+const $=id=>document.getElementById(id);
+const R={sqft:[800,3800],bed:[1,5],bath:[1,4.5],age:[0,35]};
+const NAMES=["Living area","Bedrooms","Bathrooms","Age of home"];
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+const usdS=n=>(n<0?"-":"+")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+const kf=n=>"$"+(n/1000).toFixed(0)+"k";
+const rnd=(n,s)=>Math.round(n/s)*s;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ---------- the trained model (parameters exported from the production joblib) ---------- */
+function impute(x){
+  const miss=x.map(v=>v===null||Number.isNaN(v));
+  const cur=x.map((v,i)=>miss[i]?M.init[i]:v);
+  if(miss.some(Boolean)){
+    for(const t of M.seq){
+      if(!miss[t.f])continue;
+      let s=t.b; t.n.forEach((j,k)=>{s+=t.c[k]*cur[j]});
+      cur[t.f]=Math.max(0,s);
+    }
+  }
+  return cur;
+}
+function predict(x){
+  const cur=impute(x); let y=M.intercept;
+  for(let i=0;i<4;i++)y+=M.coef[i]*cur[i];
+  return {y,lo:y+M.lo,hi:y+M.hi,cur,missing:x.map(v=>v===null||Number.isNaN(v))};
+}
+window.__predict=x=>predict(x).y;
+
+/* ---------- sample statistics ---------- */
+const prices=ROWS.map(r=>r[4]).sort((a,b)=>a-b);
+const median=prices[Math.floor(prices.length/2)];
+const complete=ROWS.filter(r=>r.every(v=>v!==null));
+const sd=i=>{const v=complete.map(r=>r[i]);const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)};
+const SD=[0,1,2,3].map(sd);
+const baseHome=predict([null,null,null,null]).y;
+const chosen=CMP.find(c=>c.m==="OLS + iterative impute");
+
+/* ---------- state ---------- */
+const S={v:{sqft:2000,bed:3,bath:2,age:15},unk:{sqft:false,bed:false,bath:false,age:false},touched:false};
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem("plumb-saved")||"[]")}catch(e){saved=[]}
+const inputs=()=>[S.unk.sqft?null:S.v.sqft,S.unk.bed?null:S.v.bed,S.unk.bath?null:S.v.bath,S.unk.age?null:S.v.age];
+function issues(){
+  const out=[]; const keys=["sqft","bed","bath","age"]; const lab=["living area","bedrooms","bathrooms","age"];
+  const fmt=[v=>v.toLocaleString("en-US")+" sq ft",v=>v+" bedrooms",v=>v+" bathrooms",v=>v+" years"];
+  keys.forEach((k,i)=>{
+    if(S.unk[k])return; const v=S.v[k];
+    if(v===null||Number.isNaN(v)){out.push(`Enter a value for ${lab[i]}, or tick "Not sure".`);return}
+    const [a,b]=R[k];
+    if(v<a||v>b){const lim=[`${a.toLocaleString()} to ${b.toLocaleString()} sq ft`,`${a} to ${b} bedrooms`,`${a} to ${b} bathrooms`,`${a} to ${b} years`][i];
+      out.push(`You entered ${fmt[i](v)}. This prototype only covers ${lim}, so it cannot value this home yet.`)}
+  });
+  return out;
+}
+
+/* ---------- features that are not in this prototype ---------- */
+const FEAT={
+  address:{t:"Address lookup",d:"Type an address and the home's details fill in automatically.",need:"This needs a live property-records feed that is not connected to the prototype.",now:"Enter size, bedrooms, bathrooms and age by hand."},
+  cities:{t:"More cities and ZIP codes",d:"Valuations tuned to your own local market.",need:"Each market needs its own recent sales data to train on. The prototype has one demo market.",now:"Use the demo market to see how a local estimate behaves."},
+  types:{t:"Condos, townhouses and land",d:"Estimates for property types beyond single-family houses.",need:"The model was trained on houses only and would mislead for other property types.",now:"Value single-family houses."},
+  photos:{t:"Photo condition scoring",d:"Upload photos and adjust the price for finishes and condition.",need:"Needs an image model and condition-labelled training data.",now:"Use the renovation planner to approximate the effect of upgrades."},
+  report:{t:"Downloadable PDF report",d:"A branded valuation report you can send to a client or lender.",need:"File downloads are switched off in this preview environment.",now:"Use Copy summary and paste it into an email or document."},
+  trends:{t:"Price trend alerts",d:"Get notified when values move in a neighbourhood you follow.",need:"Needs price history over time. The sample listings have no dates.",now:"Compare saved estimates to track a home you are watching."},
+  api:{t:"Agent dashboard and API",d:"Value whole portfolios, and plug estimates into your own tools.",need:"Needs accounts, authentication and a hosted service.",now:"Run single estimates one at a time on this page."},
+  mortgage:{t:"Mortgage pre-check",d:"See how a price translates into a monthly payment and loan eligibility.",need:"Needs lender partners and live rate data.",now:"Use the estimate range as the price band for your own calculations."},
+  large:{t:"Very large and very small homes",d:"Support for studios and homes above 3,800 sq ft or 5 bedrooms.",need:"The sample has too few examples at the extremes for a reliable estimate.",now:"Use values inside the supported range, or the closest supported values."},
+  lot:{t:"Lot size, garage and neighbourhood inputs",d:"More facts about the property for a sharper estimate.",need:"The current model uses four inputs. Extra inputs need data that includes them.",now:"The four existing inputs explain about 97% of price variation in the sample."}
+};
+let notifyKey=null;
+function openFeat(k){
+  const f=FEAT[k]; if(!f)return; notifyKey=k;
+  $("mTitle").textContent=f.t; $("mDesc").textContent=f.d+" It is planned for a later release."; $("mNeed").textContent=f.need; $("mNow").textContent=f.now;
+  $("mNotify").textContent=interested().includes(k)?"Noted on this device":"Tell me when it is ready";
+  $("scrim").hidden=false; $("mClose").focus();
+}
+function interested(){try{return JSON.parse(localStorage.getItem("plumb-interest")||"[]")}catch(e){return []}}
+$("mNotify").onclick=()=>{const l=interested(); if(!l.includes(notifyKey))l.push(notifyKey); try{localStorage.setItem("plumb-interest",JSON.stringify(l))}catch(e){} $("mNotify").textContent="Noted on this device"; toast("Noted. Sign-ups open at launch.")};
+const closeM=()=>{$("scrim").hidden=true};
+$("mClose").onclick=closeM; $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeM()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-soon]"); if(b){e.preventDefault();openFeat(b.dataset.soon)}});
+let tt; function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2400)}
+
+/* ---------- inputs ---------- */
+function readNum(el){const s=el.value.trim();return s===""?null:Number(s)}
+function bind(key,num,range,unk){
+  $(num).addEventListener("input",()=>{S.v[key]=readNum($(num));touch();render()});
+  if(range)$(range).addEventListener("input",()=>{S.v[key]=Number($(range).value);$(num).value=S.v[key];touch();render()});
+  $(unk).addEventListener("change",()=>{S.unk[key]=$(unk).checked;touch();render()});
+}
+function touch(){if(!S.touched){S.touched=true;$("exampleTag").textContent="Your home";}}
+bind("sqft","sqftNum","sqftRange","sqftUnk"); bind("age","ageNum","ageRange","ageUnk");
+$("bedUnk").addEventListener("change",()=>{S.unk.bed=$("bedUnk").checked;touch();render()});
+$("bathUnk").addEventListener("change",()=>{S.unk.bath=$("bathUnk").checked;touch();render()});
+$("bedMinus").onclick=()=>{S.v.bed=Math.max(0,S.v.bed-1);touch();render()};
+$("bedPlus").onclick=()=>{S.v.bed=Math.min(9,S.v.bed+1);touch();render()};
+$("bathMinus").onclick=()=>{S.v.bath=Math.max(0.5,S.v.bath-.5);touch();render()};
+$("bathPlus").onclick=()=>{S.v.bath=Math.min(9,S.v.bath+.5);touch();render()};
+$("clampBtn").onclick=()=>{
+  for(const k of ["sqft","bed","bath","age"]){const v=S.v[k]; S.v[k]=(v===null||Number.isNaN(v))?(k==="sqft"?2000:k==="bed"?3:k==="bath"?2:15):clamp(v,...R[k])}
+  render(); toast("Set to the closest supported values");
+};
+
+/* ---------- main render ---------- */
+let lastEst=null, tweenId=0, predictionRequestId=0, predictionTimer=0, apiRequestController=null;
+function render(){
+  const requestId=++predictionRequestId;
+  clearTimeout(predictionTimer);
+  if(apiRequestController){apiRequestController.abort();apiRequestController=null}
+  const x=inputs(), iss=issues(), ok=iss.length===0;
+  // sync controls
+  if(document.activeElement!==$("sqftNum"))$("sqftNum").value=S.v.sqft??"";
+  if(document.activeElement!==$("ageNum"))$("ageNum").value=S.v.age??"";
+  $("sqftRange").value=clamp(S.v.sqft||0,800,3800); $("ageRange").value=clamp(S.v.age||0,0,35);
+  $("bedVal").textContent=S.unk.bed?"?":S.v.bed; $("bathVal").textContent=S.unk.bath?"?":S.v.bath;
+  for(const [k,id] of [["sqft","sqft"],["bed","bed"],["bath","bath"],["age","age"]]){
+    $(id+"Unk").checked=S.unk[k];
+    if(id==="sqft"||id==="age"){$(id+"Num").disabled=S.unk[k];$(id+"Range").disabled=S.unk[k]}
+    const v=S.v[k], [a,b]=R[k]; const bad=!S.unk[k]&&(v===null||Number.isNaN(v)||v<a||v>b);
+    const h=$(id+"Hint"); h.className="hint"+(bad?" err":"");
+    h.textContent=S.unk[k]?"Estimated by the model.":bad?(v===null||Number.isNaN(v)?"Enter a number.":`Not available here: supported range is ${a.toLocaleString()} to ${b.toLocaleString()}.`):`Supported: ${a.toLocaleString()} to ${b.toLocaleString()}.`;
+  }
+  $("bedMinus").disabled=!S.unk.bed&&S.v.bed<=0; $("bathMinus").disabled=!S.unk.bath&&S.v.bath<=.5;
+  $("resultOk").hidden=!ok; $("resultBlocked").hidden=ok;
+  $("reportBody").style.opacity=ok?1:.45; $("reportBody").style.pointerEvents=ok?"":"none";
+  if(!ok){$("blockedMsg").textContent=iss.join(" ")+" Larger, smaller and unusual homes are on the roadmap."; $("apiStatus").textContent=""; lastEst=null; updateCharts(null); renderPlanner(); return}
+  const p=predict(x);
+  renderEstimate(p);
+  requestBackendPrediction(x,p,requestId);
+}
+function requestBackendPrediction(x,fallback,requestId){
+  if(x.some(v=>v===null||Number.isNaN(v))){
+    $("apiStatus").textContent="Browser estimate used because the API needs all four values.";
+    return;
+  }
+  $("apiStatus").textContent="Checking backend; browser estimate shown temporarily.";
+  predictionTimer=setTimeout(async()=>{
+    const controller=new AbortController();
+    apiRequestController=controller;
+    const timeout=setTimeout(()=>controller.abort(),5000);
+    try{
+      const response=await fetch(`${API_BASE_URL}/api/predict`,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({Square_Feet:x[0],Bedrooms:x[1],Bathrooms:x[2],Age_Years:x[3]}),
+        signal:controller.signal
+      });
+      if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      const result=await response.json();
+      if(!Number.isFinite(result.estimate)||!Number.isFinite(result.low)||!Number.isFinite(result.high)
+        ||result.low>result.estimate||result.estimate>result.high){
+        throw new Error("Invalid prediction response");
+      }
+      if(requestId!==predictionRequestId)return;
+      renderEstimate({...fallback,y:result.estimate,lo:result.low,hi:result.high});
+      $("apiStatus").textContent="Estimate provided by the backend.";
+    }catch(error){
+      if(requestId!==predictionRequestId)return;
+      const reason=error instanceof Error?error.message:String(error);
+      $("apiStatus").textContent=`Backend unavailable (${reason}); showing browser estimate.`;
+    }finally{
+      clearTimeout(timeout);
+      if(apiRequestController===controller)apiRequestController=null;
+    }
+  },160);
+}
+function renderEstimate(p){
+  lastEst=p;
+  tween($("estVal"),rnd(p.y,500));
+  $("estRange").textContent=`${usd(rnd(p.lo,1000))} to ${usd(rnd(p.hi,1000))}`;
+  // range bar
+  const A=150000,B=850000,pc=v=>(clamp((v-A)/(B-A),0,1)*100)+"%";
+  $("rBand").style.left=pc(p.lo); $("rBand").style.width=(clamp((p.hi-A)/(B-A),0,1)*100-clamp((p.lo-A)/(B-A),0,1)*100)+"%";
+  $("rCapL").style.left=pc(p.lo); $("rCapR").style.left=pc(p.hi); $("rPin").style.left=pc(p.y);
+  $("rMed").style.left=pc(median); $("tMed").style.left=pc(median); $("tMed").textContent="market median "+kf(median);
+  $("tLo").style.left=pc(p.lo); $("tLo").textContent=kf(p.lo); $("tHi").style.left=pc(p.hi); $("tHi").textContent=kf(p.hi);
+  const names=p.missing.map((m,i)=>m?NAMES[i].toLowerCase():null).filter(Boolean);
+  const below=prices.filter(v=>v<p.y).length/prices.length*100;
+  $("estChips").innerHTML=(names.length?`<span class="pill warn">Inferred: ${names.join(", ")}</span>`:`<span class="pill">All inputs provided</span>`)+
+    `<span class="pill">${Math.round(p.y/p.cur[0])} $/sq ft</span><span class="pill">Above ${Math.round(below)}% of sample</span>`;
+  renderReport(p,below,names);
+  updateCharts(p);
+  renderPlanner();
+}
+function tween(el,to){
+  const from=Number(el.dataset.v||0); el.dataset.v=to; const id=++tweenId;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||!from){el.textContent=usd(to);return}
+  const t0=performance.now(),d=260;
+  (function f(t){if(id!==tweenId)return;const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=usd(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- report ---------- */
+function renderReport(p,below,missing){
+  const diff=p.y-baseHome;
+  $("kv").innerHTML=[
+    ["Estimate",usd(rnd(p.y,500))],["95% range",`${kf(p.lo)} to ${kf(p.hi)}`],
+    ["Price per sq ft",usd(p.y/p.cur[0])],
+    ["Typical home in this market",usd(rnd(baseHome,1000))],
+    ["Versus typical home",usdS(rnd(diff,500))],
+    ["Sample median",usd(median)],["Percentile in sample",Math.round(below)+"th"]
+  ].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");
+  const contrib=p.cur.map((v,i)=>M.coef[i]*(v-M.init[i]));
+  const mx=Math.max(1,...contrib.map(Math.abs));
+  $("drivers").innerHTML=contrib.map((c,i)=>{
+    const w=Math.abs(c)/mx*50, pos=c>=0;
+    return `<div class="drv-row"><div class="l"><span>${NAMES[i]}${p.missing[i]?" (inferred)":""}</span><b style="color:${pos?"var(--good)":"var(--bad)"}">${usdS(c)}</b></div>
+    <div class="dbar"><i style="${pos?"left:50%":"right:50%"};width:${w}%;background:${pos?"var(--good)":"var(--bad)"}"></i></div></div>`}).join("");
+  $("driverNote").textContent=`Each extra sq ft adds about ${usd(M.coef[0])}. Each extra year of age takes off about ${usd(-M.coef[3])}.`;
+  // comps
+  const q=p.cur;
+  const sc=complete.map(r=>({r,d:Math.sqrt([0,1,2,3].reduce((s,i)=>s+((r[i]-q[i])/SD[i])**2,0))})).sort((a,b)=>a.d-b.d).slice(0,5);
+  $("comps").innerHTML=`<thead><tr><th>Home</th><th>Sq ft</th><th>Bd/Ba</th><th>Age</th><th>Price</th><th>vs yours</th></tr></thead><tbody>`+
+    sc.map(({r})=>{const i=ROWS.indexOf(r);const dd=r[4]-p.y;return `<tr><td>${"S-"+String(i+1).padStart(3,"0")}</td><td>${r[0].toLocaleString()}</td><td>${r[1]}/${r[2]}</td><td>${r[3]}</td><td>${usd(r[4])}</td><td class="diff ${dd>=0?"up":"dn"}">${usdS(rnd(dd,500))}</td></tr>`}).join("")+"</tbody>";
+}
+function summaryText(p){
+  return `Plumb estimate: ${usd(rnd(p.y,500))} (95% range ${usd(rnd(p.lo,1000))} to ${usd(rnd(p.hi,1000))}).\nHome: ${Math.round(p.cur[0]).toLocaleString()} sq ft, ${S.unk.bed?"unknown":S.v.bed} bd, ${S.unk.bath?"unknown":S.v.bath} ba, ${S.unk.age?"unknown":S.v.age} yrs old.\nStatistical estimate from a prototype model. Not an appraisal.`;
+}
+$("copyBtn").onclick=async()=>{
+  if(!lastEst)return; const t=summaryText(lastEst);
+  try{await navigator.clipboard.writeText(t);toast("Summary copied")}catch(e){
+    const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast("Summary copied")}catch(_){toast("Select and copy the summary manually")}ta.remove()}
+};
+$("saveBtn").onclick=()=>{
+  if(!lastEst)return;
+  saved.unshift({id:Date.now(),sqft:Math.round(lastEst.cur[0]),bed:S.unk.bed?"?":S.v.bed,bath:S.unk.bath?"?":S.v.bath,age:S.unk.age?"?":S.v.age,est:rnd(lastEst.y,500),lo:rnd(lastEst.lo,1000),hi:rnd(lastEst.hi,1000)});
+  saved=saved.slice(0,6); persist(); renderSaved(); toast("Estimate saved");
+};
+function persist(){try{localStorage.setItem("plumb-saved",JSON.stringify(saved))}catch(e){}}
+$("clearBtn").onclick=()=>{saved=[];persist();renderSaved()};
+function renderSaved(){
+  $("clearBtn").hidden=!saved.length;
+  if(!saved.length){$("savedBody").innerHTML=`<div class="empty">No saved estimates yet. Save one above to compare homes side by side.</div>`;return}
+  const mx=Math.max(...saved.map(s=>s.est));
+  $("savedBody").innerHTML=`<div class="tbl-wrap"><table><thead><tr><th>Home</th><th>Estimate</th><th>Range</th><th></th><th></th></tr></thead><tbody>`+
+   saved.map((s,i)=>`<tr><td>${s.sqft.toLocaleString()} sq ft, ${s.bed} bd, ${s.bath} ba, ${s.age} yr</td><td>${usd(s.est)}</td><td>${kf(s.lo)} to ${kf(s.hi)}</td><td style="text-align:left;min-width:120px"><i class="mini" style="width:${s.est/mx*110}px"></i></td><td><button class="btn sm ghost" data-rm="${i}" aria-label="Remove estimate">Remove</button></td></tr>`).join("")+`</tbody></table></div>`;
+}
+$("savedBody").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){saved.splice(Number(b.dataset.rm),1);persist();renderSaved()}});
+
+/* ---------- renovation planner ---------- */
+["pSqft","pBed","pBath","pAge","pCost"].forEach(id=>$(id).addEventListener("input",renderPlanner));
+function renderPlanner(){
+  const a={sq:Number($("pSqft").value),bd:Number($("pBed").value),ba:Number($("pBath").value),ag:Number($("pAge").value),cost:Math.max(0,Number($("pCost").value)||0)};
+  $("pSqftO").textContent="+"+a.sq.toLocaleString()+" sq ft"; $("pBedO").textContent="+"+a.bd; $("pBathO").textContent="+"+a.ba; $("pAgeO").textContent="-"+a.ag+" yrs";
+  const out=$("planOut");
+  if(!lastEst){out.innerHTML=`<div class="blocked"><h3>Not available for this home yet</h3><p>Fix the home in the estimator above and the planner will use it.</p></div>`;return}
+  const b=lastEst.cur, nb=[b[0]+a.sq,b[1]+a.bd,b[2]+a.ba,Math.max(0,b[3]-a.ag)];
+  const probs=[]; if(nb[0]>R.sqft[1])probs.push(`${Math.round(nb[0]).toLocaleString()} sq ft is above the ${R.sqft[1].toLocaleString()} sq ft limit`);
+  if(nb[1]>R.bed[1])probs.push(`${nb[1]} bedrooms is above the limit of ${R.bed[1]}`); if(nb[2]>R.bath[1])probs.push(`${nb[2]} bathrooms is above the limit of ${R.bath[1]}`);
+  if(probs.length){out.innerHTML=`<div class="blocked"><h3>Not available here yet</h3><p>After this renovation the home would be outside what the prototype can value: ${probs.join("; ")}. Reduce the additions to continue.</p><div class="acts"><button class="btn sm" data-soon="large">Why is there a limit?</button></div></div>`;return}
+  const before=lastEst.y, after=predict(nb).y, up=after-before, net=up-a.cost;
+  const mx=Math.max(before,after,1);
+  const lev=[["Living area",M.coef[0]*a.sq],["Bedrooms",M.coef[1]*a.bd],["Bathrooms",M.coef[2]*a.ba],["Modernising",-M.coef[3]*a.ag]];
+  out.innerHTML=`
+    <div><div class="eyebrow" style="margin-bottom:8px">Before</div><div class="bar"><i style="width:${before/mx*100}%;background:var(--surface);border:1px solid var(--line)">${usd(rnd(before,500))}</i></div></div>
+    <div><div class="eyebrow" style="margin-bottom:8px">After</div><div class="bar"><i style="width:${after/mx*100}%;background:var(--accent);color:var(--accent-ink)">${usd(rnd(after,500))}</i></div></div>
+    <div class="kv"><div><span>Value added by the model</span><b>${usdS(rnd(up,500))}</b></div><div><span>Your budget</span><b>${usd(a.cost)}</b></div><div><span>Net after budget</span><b style="color:${net>=0?"var(--good)":"var(--bad)"}">${usdS(rnd(net,500))}</b></div>
+    ${a.cost>0?`<div><span>Value added per $1 spent</span><b>$${(up/a.cost).toFixed(2)}</b></div>`:""}</div>
+    <div class="trust-row">${lev.filter(l=>Math.abs(l[1])>1).map(l=>`<span class="pill">${l[0]} ${usdS(rnd(l[1],100))}</span>`).join("")||'<span class="pill">Move a slider to add an upgrade</span>'}</div>
+    <div class="verdict ${net<0?"neg":""}">${up<=0?"These changes add no value in the model.":net>=0?"The model says this adds more value than it costs.":"The model says this costs more than it adds. It may still be worth it for comfort."}</div>
+    <p class="cap" style="margin:0">Based on patterns in the sample homes, not on construction costs or local permits.</p>`;
+}
+
+/* ---------- charts ---------- */
+let charts={}, bedFilter=0;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function T(){return{ink:css("--ink"),muted:css("--muted"),line:css("--line"),accent:css("--accent"),hot:css("--hot"),surface:css("--surface"),soft:css("--accent-soft")}}
+function baseOpts(t,xt,yt){
+  const grid={color:t.line,lineWidth:.6},tick={color:t.muted,font:{family:css("--font-mono"),size:11}};
+  return{responsive:true,maintainAspectRatio:false,animation:{duration:350},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:t.ink,titleColor:css("--bg"),bodyColor:css("--bg"),padding:10,displayColors:false,cornerRadius:4}},
+    scales:{x:{grid:{...grid},ticks:{...tick},border:{color:t.line},title:{display:!!xt,text:xt,color:t.muted,font:{size:11}}},y:{grid:{...grid},ticks:{...tick},border:{color:t.line},title:{display:!!yt,text:yt,color:t.muted,font:{size:11}}}}}
+}
+function lineData(){
+  const x=inputs(); const pts=[],hi=[],lo=[];
+  for(let s=800;s<=3800;s+=100){const y=[...x]; if(x[0]===null){} y[0]=s; const q=predict(y); pts.push({x:s,y:q.y});hi.push({x:s,y:q.hi});lo.push({x:s,y:q.lo})}
+  return{pts,hi,lo};
+}
+function homesData(){return ROWS.filter(r=>r[0]!==null&&(bedFilter===0||r[1]===bedFilter)).map(r=>({x:r[0],y:r[4],bd:r[1],ba:r[2],ag:r[3]}))}
+function buildCharts(){
+  Object.values(charts).forEach(c=>c.destroy()); charts={}; const t=T();
+  const usdTick=v=>"$"+(v/1000)+"k";
+  // 1 scatter
+  let o=baseOpts(t,"Living area (sq ft)","Price"); o.scales.y.ticks.callback=usdTick; o.scales.y.min=100000;
+  o.scales.x.type="linear"; o.scales.x.min=700; o.scales.x.max=3900;
+  o.plugins.tooltip.callbacks={label:c=>c.dataset.label==="Sample homes"?`${usd(c.raw.y)} · ${c.raw.x.toLocaleString()} sq ft · ${c.raw.bd} bd ${c.raw.ba??"?"} ba · ${c.raw.ag??"?"} yrs`:c.dataset.label==="Your home"?`Your home ${usd(c.raw.y)}`:`${c.dataset.label} ${usd(c.raw.y)}`};
+  charts.s=new Chart($("cScatter"),{type:"scatter",data:{datasets:[
+    {label:"Sample homes",data:[],backgroundColor:t.accent+"99",borderColor:t.accent,pointRadius:4,pointHoverRadius:6},
+    {label:"Model",type:"line",data:[],borderColor:t.ink,borderWidth:2,pointRadius:0,tension:0},
+    {label:"Upper 95%",type:"line",data:[],borderColor:t.muted,borderDash:[5,5],borderWidth:1,pointRadius:0},
+    {label:"Lower 95%",type:"line",data:[],borderColor:t.muted,borderDash:[5,5],borderWidth:1,pointRadius:0},
+    {label:"Your home",data:[],backgroundColor:t.hot,borderColor:t.surface,borderWidth:2,pointRadius:9,pointHoverRadius:10}]},options:o});
+  // 2 beds
+  const avg=[1,2,3,4,5].map(b=>{const v=ROWS.filter(r=>r[1]===b).map(r=>r[4]);return{b,n:v.length,m:v.reduce((a,c)=>a+c,0)/v.length}});
+  o=baseOpts(t,"Bedrooms","Average price"); o.scales.y.ticks.callback=usdTick; o.scales.y.beginAtZero=true;
+  o.plugins.tooltip.callbacks={label:c=>`${usd(c.raw)} average (${avg[c.dataIndex].n} homes)`};
+  charts.b=new Chart($("cBeds"),{type:"bar",data:{labels:avg.map(a=>a.b),datasets:[{data:avg.map(a=>a.m),backgroundColor:avg.map(()=>t.accent+"AA"),borderRadius:3}]},options:o});
+  $("bedsCap").textContent=`From ${kf(avg[0].m)} for one bedroom to ${kf(avg[4].m)} for five. Part of that gap is simply that bigger homes have more bedrooms.`;
+  // 3 fit
+  const fit=ROWS.map(r=>({x:r[4],y:predict(r.slice(0,4)).y}));
+  o=baseOpts(t,"Actual price","Estimated price"); o.scales.x.ticks.callback=usdTick; o.scales.y.ticks.callback=usdTick; o.scales.x.type="linear"; o.scales.x.min=150000;o.scales.x.max=850000;o.scales.y.min=150000;o.scales.y.max=850000;
+  o.plugins.tooltip.callbacks={label:c=>`Actual ${usd(c.raw.x)}, estimated ${usd(c.raw.y)}`};
+  charts.f=new Chart($("cFit"),{type:"scatter",data:{datasets:[{data:fit,backgroundColor:t.accent+"88",pointRadius:3.5},{type:"line",data:[{x:150000,y:150000},{x:850000,y:850000}],borderColor:t.ink,borderWidth:1.5,borderDash:[6,4],pointRadius:0}]},options:o});
+  // 4 models
+  const ms=[...CMP].filter(c=>c.m!=="Baseline (mean)").sort((a,b)=>a.rmse-b.rmse);
+  o=baseOpts(t); o.indexAxis="y"; o.scales.x.ticks.callback=usdTick; o.scales.x.beginAtZero=true; o.scales.x.title={display:false}; o.scales.y.grid={display:false};
+  o.plugins.tooltip.callbacks={label:c=>`Typical error ${usd(c.raw)} · R² ${ms[c.dataIndex].r2.toFixed(3)}`};
+  charts.m=new Chart($("cModels"),{type:"bar",data:{labels:ms.map(m=>m.m==="OLS + iterative impute"?"Plumb model (OLS + iterative impute)":m.m),datasets:[{data:ms.map(m=>m.rmse),backgroundColor:ms.map(m=>m.m==="OLS + iterative impute"?t.hot:t.accent+"66"),borderRadius:2}]},options:o});
+  updateCharts(lastEst);
+}
+function updateCharts(p){
+  if(!charts.s)return; const c=charts.s, L=lineData();
+  c.data.datasets[0].data=homesData(); c.data.datasets[1].data=L.pts; c.data.datasets[2].data=L.hi; c.data.datasets[3].data=L.lo;
+  c.data.datasets[4].data=p?[{x:p.cur[0],y:p.y}]:[]; c.update("none");
+  const k=bedFilter; const bc=charts.b; bc.data.datasets[0].backgroundColor=[1,2,3,4,5].map(b=>b===(p&&!S.unk.bed?S.v.bed:-1)?T().hot:T().accent+"AA"); bc.update("none");
+}
+function buildFilters(){
+  $("bedFilters").innerHTML=[0,1,2,3,4,5].map(n=>`<button aria-pressed="${n===bedFilter}" data-bf="${n}">${n===0?"All":n+" bd"}</button>`).join("");
+}
+$("bedFilters").addEventListener("click",e=>{const b=e.target.closest("[data-bf]");if(!b)return;bedFilter=Number(b.dataset.bf);buildFilters();updateCharts(lastEst)});
+
+/* ---------- static sections ---------- */
+function buildStatic(){
+  $("hsR2").textContent=(chosen.r2*100).toFixed(1)+"%"; $("hsMape").textContent=chosen.mape.toFixed(1)+"%"; $("hsMae").textContent="$"+(chosen.mae/1000).toFixed(1)+"k";
+  $("sampleChip").textContent="Demo market · "+ROWS.length+" sample homes";
+  $("footMeta").textContent="Prototype build · model trained on "+ROWS.length+" sample listings";
+  $("kpis").innerHTML=[[(chosen.r2*100).toFixed(1)+"%","of price variation explained on unseen homes"],["$"+(chosen.mae/1000).toFixed(1)+"k","average miss in dollars (MAE)"],[chosen.mape.toFixed(1)+"%","average miss as a share of price (MAPE)"],["\u2212"+kf(-M.lo)+" / +"+kf(M.hi),"95% prediction range around each estimate"]].map(([a,b])=>`<div class="panel kpi"><b>${a}</b><span>${b}</span></div>`).join("");
+  const ok='<svg viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+  const wr='<svg viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+  $("meaning").innerHTML=[
+    [ok,`<b>Checked out of sample.</b> Scores come from repeated cross-validation, where each home is estimated by a model that never saw it.`],
+    [ok,`<b>Residual checks passed.</b> In the analysis notebook, errors were normally distributed, evenly spread and independent.`],
+    [ok,`<b>Handles missing details.</b> A fitted imputer fills any field you are unsure about, and the screen says which ones.`],
+    [ok,`<b>Explains every dollar.</b> Estimate = base price + size + rooms + age, each with a known dollar amount.`],
+    [wr,`<b>Rooms overlap with size.</b> Bedrooms and bathrooms move together with floor area, so their individual dollar amounts are approximate.`],
+    [wr,`<b>Four inputs only.</b> Location, condition and lot are not in the model, which is why the range is about ${kf(M.hi)} either side.`]
+  ].map(([i,t])=>`<li>${i}<span>${t}</span></li>`).join("");
+  // who
+  const W={
+    Buyers:{p:"Check whether an asking price is fair before you make an offer.",f:[["Estimate any house",null,"Price and range in seconds"],["Compare saved estimates",null,"Line up homes side by side"],["Renovation planner",null,"See if an upgrade pays for itself"],["Price trend alerts","trends","Follow a neighbourhood over time"]]},
+    Sellers:{p:"Set a first price you can defend, and see which upgrades are worth doing.",f:[["Estimate your home",null,"Includes a 95% price range"],["Renovation planner",null,"Value added against your budget"],["Photo condition scoring","photos","Adjust for finishes and condition"],["Downloadable PDF report","report","Hand a report to your agent"]]},
+    Agents:{p:"Back up a listing conversation with a consistent number and nearby sample homes.",f:[["Valuation with drivers",null,"Show which features move the price"],["Similar homes table",null,"The closest sample listings"],["Copy summary",null,"Paste into email or CRM"],["Agent dashboard and API","api","Value a whole portfolio"]]},
+    Lenders:{p:"Sanity-check a collateral value against an independent estimate.",f:[["Estimate with range",null,"Is the stated value inside the 95% range?"],["Percentile in market",null,"Where the home sits in the sample"],["Mortgage pre-check","mortgage","Payment and eligibility view"],["More cities and ZIP codes","cities","Cover your lending area"]]}
+  };
+  $("whoTabs").innerHTML=Object.keys(W).map((k,i)=>`<button role="tab" aria-selected="${i===0}" data-who="${k}">${k}</button>`).join("");
+  const draw=k=>{$("whoBody").innerHTML=`<div><h3 style="font-size:1.6rem;margin-bottom:10px">${k}</h3><p class="muted">${W[k].p}</p><div class="actions"><a class="btn primary" href="#top">Estimate a home</a></div></div>
+    <div class="panel"><div class="panel-b" style="padding-block:6px">${W[k].f.map(([n,key,s])=>key?`<button class="feat" data-soon="${key}"><span class="n">${n}<small>${s}</small></span><span class="pill warn">Not available yet</span></button>`:`<div class="feat"><span class="n">${n}<small>${s}</small></span><span class="pill">Live</span></div>`).join("")}</div></div>`};
+  draw("Buyers");
+  $("whoTabs").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;$("whoTabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));draw(b.dataset.who)});
+  // roadmap
+  $("roadGrid").innerHTML=Object.entries(FEAT).map(([k,f])=>`<div class="panel"><span class="pill warn" style="justify-self:start">Planned, not available here</span><h3>${f.t}</h3><p>${f.d}</p><button class="btn sm" data-soon="${k}">What does it need?</button></div>`).join("");
+}
+
+/* ---------- theme ---------- */
+$("themeBtn").onclick=()=>{
+  const d=document.documentElement, dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  d.dataset.theme=dark?"light":"dark"; setTimeout(buildCharts,30);
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(buildCharts,30));
+
+/* ---------- boot ---------- */
+buildStatic(); buildFilters(); renderSaved(); buildCharts(); render();
+})();
+</script>
+
+</body></html>
