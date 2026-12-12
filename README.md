@@ -8,7 +8,7 @@ A housing-price estimation prototype with a static frontend and a FastAPI backen
 
 ## Requirements
 
-- Python 3.11
+- Python 3.12 or newer (the saved model was serialized with scikit-learn 1.10)
 - Docker Desktop for container builds and runs
 
 ## Run locally
@@ -73,7 +73,7 @@ Then open [http://localhost:8000](http://localhost:8000). The image uses a non-r
 
 ## Reports and limitations
 
-The frontend's **Download PDF report** button creates a report with the current estimate and charts rendered by Chart.js. Chart.js is loaded from a CDN, so charts and chart exports require that CDN to be reachable. Estimates are a statistical prototype based on sample listings—not an appraisal, loan offer, or financial advice.
+The frontend's **Download PDF report** button creates a single-page report with the current estimate and four charts rendered in light mode by Chart.js, regardless of the website's selected theme. Chart.js is loaded from a CDN, so charts and chart exports require that CDN to be reachable. Estimates are a statistical prototype based on sample listings—not an appraisal, loan offer, or financial advice.
 
 ## License
 
