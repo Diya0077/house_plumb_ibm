@@ -1,10 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Plumb Home Valuations</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" href="./favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<script async id="chartjs-loader" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 /* Layout: blueprint-grid hero (copy left, live estimator right), then report, planner, market charts, trust, roadmap. */
 :root{
@@ -69,6 +70,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn.primary:hover{filter:brightness(1.08)}
 .btn.sm{padding:7px 12px;font-size:.84rem}
 .btn.ghost{background:transparent}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 
 /* hero */
 .hero{padding-top:56px;padding-bottom:56px;position:relative}
@@ -209,6 +211,24 @@ tr:last-child td{border-bottom:0}
 @media (max-width:900px){.charts .panel{grid-column:span 12}}
 .cv{position:relative;height:340px}
 .cv.tall{height:420px}
+.cv canvas[hidden]{display:none}
+.chart-skeleton{position:absolute;inset:0;overflow:hidden;border-radius:4px;background:var(--surface)}
+.chart-skeleton[hidden]{display:none}
+.chart-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--surface-2) 62%,transparent),transparent);animation:skeleton-shimmer 1.5s ease-in-out infinite}
+.skeleton-grid{position:absolute;inset:18px 12px 28px 40px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 23%,var(--line) 23.2% 23.5%);opacity:.7}
+.skeleton-bars{position:absolute;inset:30px 12% 29px 20%;display:flex;align-items:flex-end;gap:5%}
+.skeleton-bars i{flex:1;height:var(--bar-height);border-radius:3px 3px 0 0;background:var(--surface-2);animation:skeleton-pulse 1.5s ease-in-out infinite}
+.skeleton-bars i:nth-child(2n){animation-delay:.2s}
+.skeleton-hbars{position:absolute;inset:25px 12% 25px 18%;display:grid;align-content:space-around;gap:10px}
+.skeleton-hbars i{height:13px;width:var(--bar-width);border-radius:3px;background:var(--surface-2);animation:skeleton-pulse 1.5s ease-in-out infinite}
+.skeleton-hbars i:nth-child(2n){animation-delay:.2s}
+.skeleton-dot{position:absolute;left:var(--dot-x);top:var(--dot-y);width:9px;height:9px;border-radius:50%;background:var(--surface-2);animation:skeleton-pulse 1.5s ease-in-out infinite}
+.skeleton-trend{position:absolute;left:16%;top:63%;width:70%;height:2px;transform:rotate(-15deg);background:var(--line)}
+.chart-skeleton.failed{display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);background:var(--surface-2);font-size:.9rem}
+.chart-skeleton.failed::after{display:none}
+@keyframes skeleton-shimmer{to{transform:translateX(100%)}}
+@keyframes skeleton-pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.chart-skeleton::after,.skeleton-bars i,.skeleton-hbars i,.skeleton-dot{animation:none}}
 .cap{font-size:.84rem;color:var(--muted);margin-top:10px;max-width:70ch}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
 .filters button{border:1px solid var(--line);background:var(--surface);padding:6px 10px;border-radius:6px;font:500 .76rem var(--font-mono)}
@@ -263,6 +283,8 @@ footer p{max-width:70ch}
 .toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:6px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow)}
 </style>
 
+</head>
+<body>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Plumb home">
@@ -396,7 +418,7 @@ footer p{max-width:70ch}
       <div class="actions">
         <button class="btn primary" id="saveBtn">Save this estimate</button>
         <button class="btn" id="copyBtn">Copy summary</button>
-        <button class="btn" data-soon="report">Download PDF report<span class="pill warn" style="margin-left:4px">Soon</span></button>
+        <button class="btn" id="pdfBtn" disabled>Download PDF report</button>
       </div>
     </div>
     <div class="panel saved" id="savedPanel">
@@ -427,12 +449,13 @@ footer p{max-width:70ch}
 <section id="market">
   <div class="wrap">
     <div class="sec-h"><span class="eyebrow">Market explorer</span><h2>See where your home sits among the sample listings.</h2><p>Every dot is a real record from the demo market. Your home is the orange marker.</p></div>
-    <div class="charts">
+    <p class="hint" id="chartStatus" role="status" aria-live="polite">Loading charts...</p>
+    <div class="charts" id="chartGrid" aria-busy="true">
       <div class="panel wide"><div class="panel-h"><h3>Price against living area</h3><div class="filters" id="bedFilters" role="group" aria-label="Filter by bedrooms"></div></div>
-        <div class="panel-b"><div class="cv tall"><canvas id="cScatter" role="img" aria-label="Scatter chart of sale price against living area with the model line and your home highlighted"></canvas></div>
+        <div class="panel-b"><div class="cv tall"><div class="chart-skeleton scatter-skeleton" aria-hidden="true"><div class="skeleton-grid"></div><i class="skeleton-dot" style="--dot-x:24%;--dot-y:62%"></i><i class="skeleton-dot" style="--dot-x:38%;--dot-y:44%"></i><i class="skeleton-dot" style="--dot-x:55%;--dot-y:51%"></i><i class="skeleton-dot" style="--dot-x:71%;--dot-y:28%"></i><i class="skeleton-dot" style="--dot-x:82%;--dot-y:35%"></i><i class="skeleton-trend"></i></div><canvas id="cScatter" hidden role="img" aria-label="Scatter chart of sale price against living area with the model line and your home highlighted"></canvas></div>
         <p class="cap">The solid line is the model for a home with your bedrooms, bathrooms and age. Dashed lines mark the 95% range.</p></div></div>
-      <div class="panel"><div class="panel-h"><h3>Average price by bedrooms</h3></div><div class="panel-b"><div class="cv"><canvas id="cBeds" role="img" aria-label="Bar chart of average price by number of bedrooms"></canvas></div><p class="cap" id="bedsCap"></p></div></div>
-      <div class="panel"><div class="panel-h"><h3>Estimate against actual price</h3></div><div class="panel-b"><div class="cv"><canvas id="cFit" role="img" aria-label="Scatter of model estimate against actual price"></canvas></div><p class="cap">Dots near the diagonal are homes the model priced correctly.</p></div></div>
+      <div class="panel"><div class="panel-h"><h3>Average price by bedrooms</h3></div><div class="panel-b"><div class="cv"><div class="chart-skeleton" aria-hidden="true"><div class="skeleton-grid"></div><div class="skeleton-bars"><i style="--bar-height:30%"></i><i style="--bar-height:45%"></i><i style="--bar-height:63%"></i><i style="--bar-height:79%"></i><i style="--bar-height:92%"></i></div></div><canvas id="cBeds" hidden role="img" aria-label="Bar chart of average price by number of bedrooms"></canvas></div><p class="cap" id="bedsCap"></p></div></div>
+      <div class="panel"><div class="panel-h"><h3>Estimate against actual price</h3></div><div class="panel-b"><div class="cv"><div class="chart-skeleton scatter-skeleton" aria-hidden="true"><div class="skeleton-grid"></div><i class="skeleton-dot" style="--dot-x:24%;--dot-y:62%"></i><i class="skeleton-dot" style="--dot-x:38%;--dot-y:44%"></i><i class="skeleton-dot" style="--dot-x:55%;--dot-y:51%"></i><i class="skeleton-dot" style="--dot-x:71%;--dot-y:28%"></i><i class="skeleton-dot" style="--dot-x:82%;--dot-y:35%"></i><i class="skeleton-trend"></i></div><canvas id="cFit" hidden role="img" aria-label="Scatter of model estimate against actual price"></canvas></div><p class="cap">Dots near the diagonal are homes the model priced correctly.</p></div></div>
     </div>
   </div>
 </section>
@@ -452,7 +475,7 @@ footer p{max-width:70ch}
     <div class="sec-h"><span class="eyebrow">Accuracy and trust</span><h2>Tested on homes it had not seen.</h2><p>Twelve approaches were scored with repeated cross-validation. The simple model Plumb uses matched or beat the complex ones, and it can explain itself.</p></div>
     <div class="kpis" id="kpis"></div>
     <div class="trust-grid">
-      <div class="panel"><div class="panel-h"><h3>Typical error by model</h3><span class="hint">RMSE in dollars, lower is better</span></div><div class="panel-b"><div class="cv tall"><canvas id="cModels" role="img" aria-label="Bar chart comparing typical error across eleven models"></canvas></div><p class="cap">Guessing the average price every time misses by about $151k, so every bar here is a large improvement.</p></div></div>
+      <div class="panel"><div class="panel-h"><h3>Typical error by model</h3><span class="hint">RMSE in dollars, lower is better</span></div><div class="panel-b"><div class="cv tall"><div class="chart-skeleton" aria-hidden="true"><div class="skeleton-grid"></div><div class="skeleton-hbars"><i style="--bar-width:74%"></i><i style="--bar-width:61%"></i><i style="--bar-width:85%"></i><i style="--bar-width:48%"></i><i style="--bar-width:67%"></i><i style="--bar-width:40%"></i></div></div><canvas id="cModels" hidden role="img" aria-label="Bar chart comparing typical error across eleven models"></canvas></div><p class="cap">Guessing the average price every time misses by about $151k, so every bar here is a large improvement.</p></div></div>
       <div class="panel"><div class="panel-h"><h3>What the numbers mean</h3></div><div class="panel-b"><ul class="list" id="meaning"></ul></div></div>
     </div>
   </div>
@@ -502,7 +525,7 @@ footer p{max-width:70ch}
 const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
 const DEFAULT_API_BASE_URL = location.hostname.endsWith(".github.io")
   ? "https://YOUR-BACKEND-URL"
-  : (isLocalHost || location.origin === "null" ? "http://localhost:8000" : location.origin);
+  : (isLocalHost || location.protocol === "file:" ? "http://localhost:8000" : location.origin);
 window.API_BASE_URL = window.API_BASE_URL || DEFAULT_API_BASE_URL;
 const API_BASE_URL = window.API_BASE_URL.replace(/\/+$/, "");
 const DATA={"model":{"coef":[164.6880160153623,13005.67376592629,9794.13966605683,-742.2661394756566],"intercept":69494.77156387654,"lo":-35547.050314259344,"hi":39218.57166578077,"init":[2355.9468599033817,3.359447004608295,2.5610328638497655,17.49537037037037],"seq":[{"f":1,"n":[0,2,3],"c":[0.00037488828440232594,0.8551792580506642,0.0007157318244570904],"b":0.27356595045092114},{"f":3,"n":[0,1,2],"c":[0.0009655968307898599,7.652343612707751e-06,7.881549633958968e-06],"b":15.215673348602744},{"f":2,"n":[0,1,3],"c":[8.639540256918402e-05,0.6508921657205079,0.0034099138855982645],"b":0.10277785184867438},{"f":0,"n":[1,2,3],"c":[555.2104982508127,176.77471879427037,-3.281998341643888],"b":96.21595773280796},{"f":1,"n":[0,2,3],"c":[0.0004312206662614794,0.7829927242595967,0.0011444601127606703],"b":0.32513116075958726},{"f":3,"n":[0,1,2],"c":[0.0010129829281132635,7.001749114086876e-06,7.246358636093526e-06],"b":15.104516725222421},{"f":2,"n":[0,1,3],"c":[0.0001061199122032205,0.631169151301128,0.003486319287105951],"b":0.12135700802970684},{"f":0,"n":[1,2,3],"c":[555.0916903050455,176.9764135675909,-3.281211338141899],"b":96.07672998312728}],"features":["Square_Feet","Bedrooms","Bathrooms","Age_Years"]},"rows":[[1660.0,3.0,2.5,9.0,409200.0],[2094.0,3.0,2.0,22.0,484100.0],[1930.0,2.0,1.5,2.0,432500.0],[1895.0,3.0,2.0,24.0,429100.0],[2438.0,3.0,2.0,8.0,488000.0],[2969.0,3.0,2.5,11.0,591600.0],[1266.0,3.0,2.5,13.0,357100.0],[2038.0,3.0,2.0,17.0,461900.0],[1130.0,2.0,1.5,8.0,302800.0],[2282.0,3.0,2.5,21.0,505000.0],[2935.0,4.0,3.0,18.0,649000.0],[3719.0,4.0,2.5,30.0,727800.0],[null,1.0,1.0,18.0,226800.0],[2485.0,4.0,3.5,31.0,526200.0],[1569.0,3.0,2.0,32.0,337900.0],[3191.0,4.0,3.5,11.0,642900.0],[2315.0,4.0,3.0,25.0,500700.0],[3653.0,4.0,3.5,33.0,763100.0],[2015.0,3.0,2.5,11.0,451500.0],[1755.0,3.0,2.0,22.0,375300.0],[3124.0,5.0,4.0,24.0,666600.0],[1984.0,3.0,null,17.0,445200.0],[1259.0,3.0,2.0,12.0,315800.0],[821.0,1.0,1.0,32.0,217600.0],[3100.0,4.0,3.5,15.0,688700.0],[1547.0,3.0,2.5,16.0,333700.0],[3704.0,4.0,3.5,22.0,735400.0],[1274.0,3.0,2.0,28.0,320600.0],[1882.0,3.0,2.0,20.0,445600.0],[3358.0,4.0,3.5,33.0,675800.0],[2847.0,4.0,2.5,10.0,609100.0],[3547.0,5.0,3.0,32.0,704800.0],[2606.0,3.0,2.0,2.0,582300.0],[989.0,1.0,1.0,33.0,185400.0],[3534.0,5.0,3.5,33.0,777600.0],[1362.0,3.0,2.0,13.0,360000.0],[2699.0,4.0,2.5,30.0,583400.0],[2067.0,3.0,2.5,33.0,459800.0],[3679.0,4.0,3.0,13.0,741200.0],[2328.0,4.0,3.0,26.0,527500.0],[1446.0,3.0,2.5,22.0,354000.0],[2868.0,3.0,2.0,2.0,606300.0],[3688.0,4.0,3.5,26.0,742600.0],[null,5.0,4.0,15.0,649200.0],[2097.0,3.0,2.0,34.0,428900.0],[3235.0,5.0,3.5,11.0,681100.0],[1400.0,3.0,2.5,3.0,385000.0],[3163.0,4.0,3.5,6.0,662900.0],[2861.0,4.0,3.0,9.0,580300.0],[1041.0,1.0,1.0,6.0,259700.0],[2841.0,4.0,2.5,9.0,639700.0],[3624.0,5.0,4.5,31.0,774500.0],[3412.0,5.0,3.5,32.0,700300.0],[3745.0,4.0,3.5,12.0,731900.0],[2163.0,3.0,2.5,8.0,481000.0],[2939.0,4.0,3.0,8.0,628700.0],[2190.0,2.0,1.5,28.0,422600.0],[2278.0,4.0,2.5,20.0,521500.0],[3356.0,4.0,2.5,7.0,730300.0],[1575.0,2.0,1.5,11.0,361600.0],[834.0,2.0,1.5,20.0,234600.0],[3053.0,4.0,3.5,16.0,630900.0],[2755.0,4.0,null,4.0,633500.0],[2385.0,3.0,2.0,6.0,513300.0],[1821.0,3.0,2.5,22.0,406200.0],[3413.0,4.0,3.5,26.0,700600.0],[1929.0,3.0,2.5,3.0,459700.0],[2300.0,3.0,2.5,14.0,503600.0],[1502.0,3.0,2.0,11.0,393600.0],[3249.0,5.0,3.5,18.0,705100.0],[3577.0,4.0,3.5,12.0,731000.0],[2379.0,3.0,2.5,23.0,514300.0],[961.0,2.0,1.5,12.0,268200.0],[1001.0,2.0,1.5,13.0,237800.0],[2781.0,4.0,2.5,25.0,609900.0],[1795.0,3.0,2.0,19.0,404000.0],[null,4.0,3.0,8.0,654800.0],[1615.0,2.0,1.5,29.0,364200.0],[1255.0,3.0,2.5,32.0,334100.0],[2075.0,2.0,1.5,18.0,417600.0],[1816.0,3.0,2.5,6.0,445800.0],[3143.0,4.0,2.5,18.0,639300.0],[1137.0,2.0,1.5,22.0,261800.0],[1678.0,3.0,2.5,32.0,391700.0],[1876.0,3.0,2.5,3.0,426100.0],[1591.0,3.0,2.5,28.0,420600.0],[3064.0,4.0,3.0,10.0,625500.0],[1563.0,3.0,2.5,29.0,381400.0],[3035.0,5.0,3.0,15.0,644900.0],[1179.0,2.0,1.5,33.0,269200.0],[1292.0,2.0,1.5,null,324200.0],[1980.0,3.0,2.0,12.0,469700.0],[2862.0,3.0,2.5,30.0,610400.0],[864.0,1.0,1.0,21.0,180700.0],[3368.0,5.0,3.0,31.0,705400.0],[2167.0,3.0,2.0,24.0,494700.0],[1952.0,3.0,2.5,20.0,406600.0],[2827.0,4.0,2.5,4.0,617400.0],[3495.0,4.0,3.5,28.0,710800.0],[null,4.0,3.0,20.0,527500.0],[1962.0,3.0,2.0,24.0,417300.0],[2322.0,4.0,3.0,32.0,485200.0],[3440.0,5.0,4.0,34.0,682900.0],[1191.0,2.0,1.5,2.0,322500.0],[2498.0,3.0,2.5,15.0,553800.0],[1218.0,3.0,2.5,34.0,317700.0],[3136.0,4.0,2.5,6.0,648300.0],[1178.0,2.0,1.5,12.0,260400.0],[2596.0,3.0,2.5,3.0,568200.0],[3078.0,5.0,4.0,18.0,654100.0],[2888.0,3.0,2.5,21.0,575100.0],[2982.0,4.0,3.5,15.0,627400.0],[1000.0,2.0,null,33.0,243600.0],[2663.0,4.0,3.5,26.0,564100.0],[1579.0,2.0,1.5,8.0,360900.0],[null,5.0,4.0,30.0,765900.0],[1302.0,3.0,2.5,23.0,347900.0],[3254.0,4.0,3.5,14.0,704100.0],[2551.0,4.0,2.5,14.0,561100.0],[1604.0,2.0,1.5,2.0,378300.0],[2946.0,3.0,2.5,5.0,653700.0],[3531.0,5.0,3.0,14.0,716300.0],[2695.0,4.0,3.5,25.0,560500.0],[3573.0,5.0,3.0,20.0,755600.0],[2370.0,3.0,2.0,2.0,554500.0],[1760.0,3.0,2.5,6.0,415600.0],[3460.0,4.0,2.5,17.0,736500.0],[2285.0,4.0,3.5,25.0,521500.0],[3490.0,4.0,3.5,28.0,696400.0],[1828.0,3.0,2.5,2.0,415100.0],[1302.0,3.0,2.0,5.0,354900.0],[null,5.0,3.5,1.0,751100.0],[1197.0,1.0,1.0,12.0,273500.0],[1670.0,3.0,2.5,23.0,424500.0],[3642.0,4.0,3.0,31.0,719800.0],[1192.0,1.0,1.0,11.0,298200.0],[1006.0,1.0,1.0,10.0,218700.0],[1838.0,2.0,1.5,3.0,395000.0],[2681.0,3.0,2.5,14.0,533600.0],[3739.0,4.0,2.5,16.0,748900.0],[2284.0,4.0,3.5,10.0,547000.0],[1663.0,2.0,1.5,29.0,358400.0],[3590.0,4.0,3.5,10.0,764900.0],[1363.0,3.0,2.0,12.0,331500.0],[1820.0,3.0,2.5,30.0,415700.0],[895.0,2.0,2.0,1.0,251900.0],[2723.0,3.0,2.0,5.0,576900.0],[2557.0,4.0,3.5,20.0,577200.0],[3332.0,5.0,4.0,8.0,736400.0],[3078.0,4.0,2.5,12.0,623500.0],[3596.0,5.0,3.5,1.0,748800.0],[2478.0,4.0,3.0,20.0,534400.0],[1340.0,3.0,2.0,28.0,325200.0],[null,3.0,2.5,12.0,433600.0],[3372.0,5.0,3.5,28.0,723300.0],[1983.0,3.0,2.5,15.0,432300.0],[2522.0,3.0,2.0,6.0,504700.0],[2619.0,4.0,3.5,20.0,620200.0],[3425.0,5.0,4.5,14.0,718200.0],[3529.0,4.0,3.5,2.0,753800.0],[3404.0,4.0,3.5,9.0,712100.0],[2397.0,4.0,2.5,20.0,534500.0],[3493.0,4.0,3.5,26.0,712000.0],[1595.0,3.0,2.0,29.0,362300.0],[1851.0,2.0,null,1.0,412600.0],[2443.0,4.0,3.0,6.0,545300.0],[2163.0,3.0,2.0,5.0,503400.0],[2781.0,4.0,3.5,33.0,603900.0],[2154.0,2.0,1.5,14.0,459400.0],[2463.0,4.0,3.0,12.0,542300.0],[2329.0,3.0,2.0,20.0,489900.0],[2838.0,4.0,3.5,24.0,585100.0],[2296.0,3.0,2.0,34.0,471100.0],[3037.0,5.0,3.5,25.0,637200.0],[2208.0,3.0,2.0,29.0,494300.0],[null,3.0,2.5,31.0,472200.0],[2106.0,3.0,2.5,23.0,466000.0],[3480.0,4.0,2.5,20.0,698300.0],[3475.0,5.0,3.0,23.0,727600.0],[1772.0,2.0,1.5,16.0,434000.0],[2568.0,4.0,3.0,8.0,566500.0],[2082.0,3.0,2.0,21.0,441300.0],[1509.0,3.0,2.5,1.0,395200.0],[2279.0,4.0,2.5,8.0,469700.0],[2234.0,3.0,2.0,29.0,473500.0],[1448.0,2.0,2.0,32.0,318600.0],[null,1.0,1.0,5.0,244900.0],[2057.0,3.0,2.5,22.0,465700.0],[1483.0,3.0,2.0,34.0,349200.0],[1463.0,3.0,2.0,1.0,335200.0],[2798.0,4.0,3.5,26.0,587900.0],[2431.0,4.0,3.0,10.0,491200.0],[2295.0,3.0,2.5,30.0,493100.0],[1936.0,3.0,2.0,18.0,439000.0],[2653.0,4.0,2.5,17.0,557000.0],[2320.0,4.0,2.5,26.0,523200.0],[3289.0,5.0,4.0,8.0,692200.0],[1363.0,3.0,2.0,12.0,327100.0],[2091.0,2.0,1.5,27.0,435300.0],[2436.0,4.0,3.0,8.0,537600.0],[3799.0,5.0,4.5,25.0,790600.0],[null,2.0,1.5,4.0,339200.0],[2960.0,4.0,3.5,33.0,613000.0],[801.0,2.0,1.5,1.0,234000.0],[1441.0,3.0,2.5,19.0,345200.0],[3067.0,5.0,4.5,31.0,676000.0],[2389.0,4.0,3.5,16.0,530900.0],[1654.0,2.0,1.5,14.0,367800.0],[2559.0,4.0,2.5,5.0,552900.0],[3232.0,5.0,3.0,26.0,651600.0],[2461.0,4.0,3.5,28.0,563600.0],[1953.0,2.0,1.5,2.0,434900.0],[1876.0,2.0,1.5,6.0,455100.0],[2507.0,4.0,3.0,9.0,541000.0],[3577.0,4.0,2.5,33.0,703700.0],[2495.0,4.0,2.5,25.0,538600.0],[2533.0,4.0,3.0,13.0,582700.0]],"cmp":[{"m":"Ridge (CV \u03b1)","r2":0.9751,"rmse":22923.5684,"mae":17966.751,"mape":3.8123},{"m":"OLS + iterative impute","r2":0.9751,"rmse":22926.0245,"mae":17979.4133,"mape":3.8142},{"m":"ElasticNet (CV \u03b1, l1)","r2":0.9751,"rmse":22928.1182,"mae":17957.3066,"mape":3.8114},{"m":"Lasso (CV \u03b1)","r2":0.9751,"rmse":22940.3597,"mae":17955.9005,"mape":3.8117},{"m":"Huber (robust)","r2":0.9746,"rmse":23163.604,"mae":18147.4567,"mape":3.8525},{"m":"Engineered features + Ridge","r2":0.9741,"rmse":23414.3514,"mae":18443.3104,"mape":3.9653},{"m":"Polynomial(2) + Ridge","r2":0.9735,"rmse":23669.9742,"mae":18687.3167,"mape":3.9751},{"m":"Random Forest (benchmark)","r2":0.9621,"rmse":28435.5956,"mae":22257.6516,"mape":4.781},{"m":"Gradient Boosting (benchmark)","r2":0.9602,"rmse":29047.4834,"mae":23061.1402,"mape":4.8745},{"m":"OLS on log(Price)","r2":0.9424,"rmse":34837.2991,"mae":27763.5785,"mape":5.8826},{"m":"OLS + median impute","r2":0.935,"rmse":37023.6524,"mae":25140.216,"mape":5.4231},{"m":"Baseline (mean)","r2":-0.0284,"rmse":150856.4469,"mae":129287.8412,"mape":30.0572}]};
@@ -635,7 +658,7 @@ function render(){
   $("bedMinus").disabled=!S.unk.bed&&S.v.bed<=0; $("bathMinus").disabled=!S.unk.bath&&S.v.bath<=.5;
   $("resultOk").hidden=!ok; $("resultBlocked").hidden=ok;
   $("reportBody").style.opacity=ok?1:.45; $("reportBody").style.pointerEvents=ok?"":"none";
-  if(!ok){$("blockedMsg").textContent=iss.join(" ")+" Larger, smaller and unusual homes are on the roadmap."; $("apiStatus").textContent=""; lastEst=null; updateCharts(null); renderPlanner(); return}
+  if(!ok){$("blockedMsg").textContent=iss.join(" ")+" Larger, smaller and unusual homes are on the roadmap."; $("apiStatus").textContent=""; $("pdfBtn").disabled=true; lastEst=null; updateCharts(null); renderPlanner(); return}
   const p=predict(x);
   renderEstimate(p);
   requestBackendPrediction(x,p,requestId);
@@ -678,6 +701,7 @@ function requestBackendPrediction(x,fallback,requestId){
 }
 function renderEstimate(p){
   lastEst=p;
+  $("pdfBtn").disabled=!chartsInitialized;
   tween($("estVal"),rnd(p.y,500));
   $("estRange").textContent=`${usd(rnd(p.lo,1000))} to ${usd(rnd(p.hi,1000))}`;
   // range bar
@@ -733,6 +757,146 @@ $("copyBtn").onclick=async()=>{
     const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
     try{document.execCommand("copy");toast("Summary copied")}catch(_){toast("Select and copy the summary manually")}ta.remove()}
 };
+$("pdfBtn").onclick=()=>{
+  if(!lastEst){toast("Enter supported home details before downloading a report.");return}
+  if(!chartsInitialized||Object.keys(charts).length!==4){toast("Charts are still loading. Please try again shortly.");return}
+  try{
+    const p=lastEst;
+    const facts=[
+      `Living area: ${p.missing[0]?`Unknown (estimated ${Math.round(p.cur[0]).toLocaleString()} sq ft)`:`${Math.round(p.cur[0]).toLocaleString()} sq ft`}`,
+      `Bedrooms: ${p.missing[1]?`Unknown (estimated ${p.cur[1].toFixed(1)})`:p.cur[1].toFixed(1)}`,
+      `Bathrooms: ${p.missing[2]?`Unknown (estimated ${p.cur[2].toFixed(1)})`:p.cur[2].toFixed(1)}`,
+      `Home age: ${p.missing[3]?`Unknown (estimated ${p.cur[3].toFixed(1)} years)`:`${p.cur[3].toFixed(1)} years`}`
+    ];
+    const lines=[
+      "PLUMB | HOME VALUATION REPORT",
+      `Generated: ${new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"})}`,
+      "",
+      `Estimated price: ${usd(rnd(p.y,500))}`,
+      `Approximate 95% prediction range: ${usd(rnd(p.lo,1000))} to ${usd(rnd(p.hi,1000))}`,
+      "",
+      "PROPERTY DETAILS",
+      ...facts,
+      "Market: Demo market",
+      "",
+      "ABOUT THIS ESTIMATE",
+      "Statistical estimate from a linear regression trained on sample listings.",
+      "The approximate 95% range uses 1.96 times the model's held-out test RMSE.",
+      "",
+      "DISCLAIMER",
+      "This prototype estimate is not an appraisal, loan offer, or financial advice."
+    ].flatMap(line=>wrapPdfLine(line));
+    const reportCharts=[
+      {title:"Sale price vs living area",chart:charts.s},
+      {title:"Average price by bedrooms",chart:charts.b},
+      {title:"Estimated vs actual price",chart:charts.f},
+      {title:"Typical error by model",chart:charts.m}
+    ];
+    const images=reportCharts.map(({title,chart})=>({title,...captureChartImage(chart)}));
+    const pdf=buildValuationPdf(lines,images);
+    const url=URL.createObjectURL(pdf);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=`plumb-home-valuation-${new Date().toISOString().slice(0,10)}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast("PDF report downloaded");
+  }catch(error){
+    console.error("Could not create the valuation PDF.",error);
+    toast("Could not create the PDF report. Please try again.");
+  }
+};
+function wrapPdfLine(value,width=84){
+  const text=String(value).replace(/[^\x20-\x7E]/g,"?");
+  if(!text)return [""];
+  const words=text.split(/\s+/),lines=[];
+  let line="";
+  for(const word of words){
+    if(line&&line.length+word.length+1>width){lines.push(line);line=word}
+    else line=line?`${line} ${word}`:word;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function captureChartImage(chart){
+  if(!chart||!chart.canvas)throw new Error("A chart is not ready to export");
+  chart.update("none");
+  const source=chart.canvas,canvas=document.createElement("canvas");
+  canvas.width=source.width;canvas.height=source.height;
+  const context=canvas.getContext("2d");
+  if(!context)throw new Error("Could not prepare a chart image");
+  context.fillStyle=css("--surface");
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(source,0,0);
+  const encoded=canvas.toDataURL("image/jpeg",.9).split(",")[1];
+  if(!encoded)throw new Error("Could not encode a chart image");
+  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return{width:canvas.width,height:canvas.height,bytes};
+}
+function buildValuationPdf(lines,images){
+  const encoder=new TextEncoder(),chunks=[];
+  let byteLength=0;
+  const appendBytes=bytes=>{chunks.push(bytes);byteLength+=bytes.length};
+  const appendText=text=>appendBytes(encoder.encode(text));
+  const escapePdf=text=>text.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  const textStream=content=>{
+    const bytes=encoder.encode(content);
+    return{dictionary:`<< /Length ${bytes.length} >>`,bytes};
+  };
+  const textPage=()=>{
+    const commands=["BT","/F1 18 Tf","48 748 Td",`(${escapePdf(lines[0])}) Tj`,"/F1 10 Tf"];
+    lines.slice(1).forEach(line=>commands.push("0 -18 Td",`(${escapePdf(line)}) Tj`));
+    commands.push("ET");
+    return commands.join("\n");
+  };
+  const imagePlacement=(image,y)=>{
+    const maxWidth=520,maxHeight=250,scale=Math.min(maxWidth/image.width,maxHeight/image.height);
+    const width=Math.round(image.width*scale),height=Math.round(image.height*scale);
+    return{x:Math.round((612-width)/2),y,width,height};
+  };
+  const imagePage=(first,second)=>{
+    const firstPlacement=imagePlacement(first,445),secondPlacement=imagePlacement(second,125);
+    return[
+      "BT","/F1 15 Tf","46 750 Td","(Valuation charts) Tj","/F1 10 Tf",
+      "0 -24 Td",`(${escapePdf(first.title)}) Tj`,"ET",
+      `q ${firstPlacement.width} 0 0 ${firstPlacement.height} ${firstPlacement.x} ${firstPlacement.y} cm`,`/Im${images.indexOf(first)+1} Do`,"Q",
+      "BT","/F1 10 Tf","46 405 Td",`(${escapePdf(second.title)}) Tj`,"ET",
+      `q ${secondPlacement.width} 0 0 ${secondPlacement.height} ${secondPlacement.x} ${secondPlacement.y} cm`,`/Im${images.indexOf(second)+1} Do`,"Q"
+    ].join("\n");
+  };
+  const imageObjects=images.map(image=>({
+    dictionary:`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>`,
+    bytes:image.bytes
+  }));
+  const objects=[
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 4 0 R >>",
+    textStream(textPage()),
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> /XObject << /Im1 10 0 R /Im2 11 0 R >> >> /Contents 6 0 R >>",
+    textStream(imagePage(images[0],images[1])),
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> /XObject << /Im3 12 0 R /Im4 13 0 R >> >> /Contents 8 0 R >>",
+    textStream(imagePage(images[2],images[3])),
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ...imageObjects
+  ];
+  const offsets=[];
+  appendText("%PDF-1.4\n");
+  objects.forEach((object,index)=>{
+    offsets.push(byteLength);
+    appendText(`${index+1} 0 obj\n${object.dictionary||object}\n`);
+    if(object.bytes){appendText("stream\n");appendBytes(object.bytes);appendText("\nendstream\n")}
+    appendText("endobj\n");
+  });
+  const xrefOffset=byteLength;
+  appendText(`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`);
+  offsets.forEach(offset=>appendText(`${String(offset).padStart(10,"0")} 00000 n \n`));
+  appendText(`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+  return new Blob(chunks,{type:"application/pdf"});
+}
 $("saveBtn").onclick=()=>{
   if(!lastEst)return;
   saved.unshift({id:Date.now(),sqft:Math.round(lastEst.cur[0]),bed:S.unk.bed?"?":S.v.bed,bath:S.unk.bath?"?":S.v.bath,age:S.unk.age?"?":S.v.age,est:rnd(lastEst.y,500),lo:rnd(lastEst.lo,1000),hi:rnd(lastEst.hi,1000)});
@@ -834,7 +998,6 @@ $("bedFilters").addEventListener("click",e=>{const b=e.target.closest("[data-bf]
 /* ---------- static sections ---------- */
 function buildStatic(){
   $("hsR2").textContent=(chosen.r2*100).toFixed(1)+"%"; $("hsMape").textContent=chosen.mape.toFixed(1)+"%"; $("hsMae").textContent="$"+(chosen.mae/1000).toFixed(1)+"k";
-  $("sampleChip").textContent="Demo market · "+ROWS.length+" sample homes";
   $("footMeta").textContent="Prototype build · model trained on "+ROWS.length+" sample listings";
   $("kpis").innerHTML=[[(chosen.r2*100).toFixed(1)+"%","of price variation explained on unseen homes"],["$"+(chosen.mae/1000).toFixed(1)+"k","average miss in dollars (MAE)"],[chosen.mape.toFixed(1)+"%","average miss as a share of price (MAPE)"],["\u2212"+kf(-M.lo)+" / +"+kf(M.hi),"95% prediction range around each estimate"]].map(([a,b])=>`<div class="panel kpi"><b>${a}</b><span>${b}</span></div>`).join("");
   const ok='<svg viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
@@ -864,14 +1027,63 @@ function buildStatic(){
 }
 
 /* ---------- theme ---------- */
+let chartsInitialized=false,chartInitScheduled=false,chartLoadFailed=false,chartLoadTimeout=0;
+function setChartsReady(){
+  clearTimeout(chartLoadTimeout);
+  document.querySelectorAll(".chart-skeleton").forEach(skeleton=>{skeleton.hidden=true});
+  document.querySelectorAll(".cv canvas").forEach(canvas=>{canvas.hidden=false});
+  $("pdfBtn").disabled=!lastEst;
+  $("chartGrid").setAttribute("aria-busy","false");
+  $("chartStatus").textContent="";
+}
+function setChartsFailed(error){
+  if(chartLoadFailed)return;
+  chartLoadFailed=true;
+  clearTimeout(chartLoadTimeout);
+  const reason=error instanceof Error?error.message:String(error);
+  $("chartStatus").textContent=`Charts could not load (${reason}). The estimate and report are still available.`;
+  document.querySelectorAll(".chart-skeleton").forEach(skeleton=>{
+    skeleton.classList.add("failed");
+    skeleton.textContent="Chart unavailable. Your estimate and report are still available.";
+  });
+  $("chartGrid").setAttribute("aria-busy","false");
+  $("pdfBtn").disabled=true;
+  console.error("Chart loading or rendering failed.",error);
+}
+function initializeCharts(){
+  if(chartInitScheduled||chartLoadFailed)return;
+  clearTimeout(chartLoadTimeout);
+  chartInitScheduled=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    try{
+      if(!window.Chart)throw new Error("Chart.js did not load");
+      buildCharts();
+      chartsInitialized=true;
+      setChartsReady();
+    }catch(error){setChartsFailed(error)}
+  }));
+}
+function redrawCharts(){
+  if(!chartsInitialized)return;
+  setTimeout(()=>{
+    try{buildCharts()}catch(error){setChartsFailed(error)}
+  },30);
+}
 $("themeBtn").onclick=()=>{
   const d=document.documentElement, dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-  d.dataset.theme=dark?"light":"dark"; setTimeout(buildCharts,30);
+  d.dataset.theme=dark?"light":"dark"; redrawCharts();
 };
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(buildCharts,30));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redrawCharts);
 
 /* ---------- boot ---------- */
-buildStatic(); buildFilters(); renderSaved(); buildCharts(); render();
+buildStatic(); buildFilters(); renderSaved(); render();
+const chartLoader=$("chartjs-loader");
+if(window.Chart)initializeCharts();
+else{
+  chartLoadTimeout=setTimeout(()=>setChartsFailed(new Error("Chart.js CDN request timed out")),15000);
+  chartLoader.addEventListener("load",initializeCharts,{once:true});
+  chartLoader.addEventListener("error",()=>setChartsFailed(new Error("Chart.js CDN request failed")),{once:true});
+}
 })();
 </script>
 
